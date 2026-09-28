@@ -1,0 +1,33 @@
+# os
+.DS_Store
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# media, caches, run outputs 
+data/raw/
+data/cache/
+runs/
+*.mp4
+*.mkv
+*.webm
+*.m4a
+*.mp3
+*.wav
