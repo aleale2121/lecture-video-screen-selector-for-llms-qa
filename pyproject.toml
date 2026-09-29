@@ -7,7 +7,7 @@ name = "lectureprep"
 version = "0.1.0"
 description = "Prepares a lecture video once so a language model can answer from what was said and shown"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["python-dotenv", "yt-dlp", "faster-whisper"]
 
 [project.optional-dependencies]
 dev = ["ruff", "pytest"]
