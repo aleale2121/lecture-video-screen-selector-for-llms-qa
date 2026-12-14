@@ -36,12 +36,6 @@ def build_parser() -> argparse.ArgumentParser:
         "same slide or no slide per screen",
     )
 
-    prepare.add_argument(
-        "--quarters",
-        action="store_true",
-        help="the reader also gets the four quarters of each screen, enlarged",
-    )
-
     answer = sub.add_parser("answer", help="answer a request from a prepared transcript")
     answer.add_argument("lecture_id")
     answer.add_argument("request", help='a question, or "notes", "summary", "quiz", "companion"')
@@ -73,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
 
         _, summary = prepare.prepare(
             args.video, args.style, args.lecture_id, args.reader, args.vision,
-            args.whisper_model, use_selector=args.selector, quarters=args.quarters,
+            args.whisper_model, use_selector=args.selector,
             force=args.force,
         )  # fmt: skip
         print(json.dumps(summary, indent=1))

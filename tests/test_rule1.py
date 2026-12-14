@@ -23,32 +23,6 @@ def test_reader_parse_is_forgiving():
     assert parse("not json").confidence == 0.0
 
 
-def test_reader_quarters_cover_the_frame_and_are_sent_after_it(tmp_path, monkeypatch):
-    from PIL import Image
-
-    from lectureprep.harness import cache
-    from lectureprep.screens import reader
-
-    frame = tmp_path / "000.jpg"
-    Image.new("RGB", (640, 360), "white").save(frame)
-    parts = reader.quarters(frame)
-    assert [p.name for p in parts] == ["000_0.jpg", "000_1.jpg", "000_2.jpg", "000_3.jpg"]
-    assert all(Image.open(p).size == (1280, 720) for p in parts)
-
-    sent = {}
-
-    def complete(client, prompt, pictures, model):
-        sent.update(prompt=prompt, pictures=pictures)
-        return '{"lines": ["x"], "confidence": 1}', {}
-
-    monkeypatch.setattr(cache, "RESPONSES", tmp_path / "responses")
-    assert reader.read(complete, None, frame, "m", with_quarters=True).lines == ["x"]
-    assert sent["pictures"] == [frame, *parts]
-    assert sent["prompt"].endswith(reader.QUARTERS)
-    reader.read(complete, None, frame, "m")
-    assert sent["pictures"] == [frame] and sent["prompt"] == reader.PROMPT
-
-
 def test_a_reader_that_only_transcribes_gives_lines_and_no_confidence(tmp_path, monkeypatch):
     from lectureprep.harness import cache
     from lectureprep.screens import reader

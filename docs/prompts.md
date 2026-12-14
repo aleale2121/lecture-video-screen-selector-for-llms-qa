@@ -251,15 +251,6 @@ These prompts are used only when the selected screens are converted to text. The
 You are reading one screen from a lecture video for a reader who cannot see it. Transcribe every piece of text on it, one line per visual line, in reading order; write every formula in LaTeX between $ signs exactly as shown; keep the labels of a figure, chart or table as separate lines; transcribe handwriting as text. Then say whether the screen has a figure or chart (a plot, photo or picture), a diagram (boxes, arrows or a flow), handwriting, and how confident you are that your reading is complete and correct, from 0 to 1. Reply with JSON only: {"lines": ["..."], "figure": true|false, "diagram": true|false, "handwriting": true|false, "confidence": 0.0}
 ```
 
-### Document reader, addition when enlarged quarters are sent
-
-- Code: `src/lectureprep/screens/reader.py`, `QUARTERS`
-- Paper: not reported in the paper
-
-```text
-The first picture is the whole screen. The next four are its quarters, enlarged and overlapping a little: top left, top right, bottom left, bottom right. Use them to read small symbols exactly; write each line once.
-```
-
 ### Image model describing a screen
 
 - Code: `src/lectureprep/screens/vision.py`, `PROMPT`

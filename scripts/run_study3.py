@@ -51,8 +51,6 @@ def main() -> None:
     parser.add_argument("--tag", default="s3")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--selector", action="store_true", help="prepare with the screen selector")
-    parser.add_argument("--quarters", action="store_true", help="reader also gets the quarters")
-    parser.add_argument("--video-dir", type=Path, help="folder of other copies of the videos")
     parser.add_argument("--lectures", type=Path, help="file of lecture ids to keep, one per line")
     parser.add_argument("--cap", type=float, help="dollars after which no new answer starts")
     parser.add_argument("--items", nargs="*", help="item ids to keep, e.g. NIH-13F57_13")
@@ -76,30 +74,20 @@ def main() -> None:
 
     loaded = {lid: catalogue.load(lid) for lid in lecture_ids}
     # A lecture prepared with the selector ("-selb") is kept apart from the same lecture
-    # without it, and so is one prepared with the quarters or with another reader.
-    # Other copies of the videos, a sharper download for one, may cover only some lectures.
-    other = {}
-    for lid in lecture_ids:
-        name = f"{youtube_id(loaded[lid].youtube_url)}.mp4"
-        if args.video_dir and (args.video_dir / name).exists():
-            other[lid] = args.video_dir / name
-    suffixes = {
-        lid: ("-selb" if args.selector else "")
-        + ("q" if args.quarters else "")
-        + (f"-{args.video_dir.name}" if lid in other else "")
-        + (f"-{args.reader}" if args.reader != "deepseek" else "")
-        for lid in lecture_ids
-    }
+    # without it, and so is one prepared with another reader.
+    suffix = ("-selb" if args.selector else "") + (
+        f"-{args.reader}" if args.reader != "deepseek" else ""
+    )
+    suffixes = dict.fromkeys(lecture_ids, suffix)
     prep_cost = {}
     if any(m != "clip_window" for m in args.methods):
         for lid in lecture_ids:
             lecture = loaded[lid]
             dataset_transcript(lid + suffixes[lid], lecture)
-            source = str(other[lid]) if lid in other else lecture.youtube_url
             try:
                 _, summary = prepare.prepare(
-                    source, "slides", lid + suffixes[lid], args.reader, args.vision,
-                    use_selector=args.selector, quarters=args.quarters, workers=args.workers,
+                    lecture.youtube_url, "slides", lid + suffixes[lid], args.reader, args.vision,
+                    use_selector=args.selector, workers=args.workers,
                     log=lambda *_: None,
                 )  # fmt: skip
             except Exception as error:
@@ -273,8 +261,6 @@ def main() -> None:
                 "window_min": args.window_min,
                 "items": len(items),
                 "selector": args.selector,
-                "quarters": args.quarters,
-                "video_dir": str(args.video_dir) if args.video_dir else None,
                 "date": date.today().isoformat(),
                 "usd": round(spent, 4),
                 "prep": prep_cost,

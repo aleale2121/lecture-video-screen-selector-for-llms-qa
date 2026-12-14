@@ -5,7 +5,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from lectureprep import config, testset
+from lectureprep import config
 from lectureprep.harness import grade, judge
 from lectureprep.models import adapter
 from lectureprep.records import read_jsonl, write_jsonl
@@ -25,11 +25,6 @@ def main() -> None:
     parser.add_argument("--judge", help="judge model id; default: the provider's pinned id")
     parser.add_argument("--workers", type=int, default=1, help="answers judged at once")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument(
-        "--refresh-keys",
-        action="store_true",
-        help="take each answer key again from the test set before grading",
-    )
     args = parser.parse_args()
 
     args.judge = args.judge or config.MODEL_IDS[args.judge_provider]
@@ -38,18 +33,6 @@ def main() -> None:
     graded_by = {row["model_id"] for row in rows}
     if args.judge in graded_by:
         raise SystemExit(f"{args.judge} answered this run, so it cannot judge it")
-    if args.refresh_keys:
-        # A key corrected after the run was made: the stored answers stand, only the grading
-        # changes, and the key they were first graded against stays on the row.
-        records = testset.load()
-        changed = 0
-        for row in rows:
-            record = records.get(row["item_id"])
-            if record and record["answer"] != row["answer_key"]:
-                row.setdefault("answer_key_before", row["answer_key"])
-                row["answer_key"] = record["answer"]
-                changed += 1
-        print(f"{changed} answers get a corrected key")
     todo = [row for row in rows if judge.needs_judge(row["answer_key"])]
     print(f"{len(rows)} answers; {len(todo)} free-text keys go to {args.judge}")
     if args.dry_run:

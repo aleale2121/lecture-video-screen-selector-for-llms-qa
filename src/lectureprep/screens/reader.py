@@ -61,34 +61,6 @@ def parse(text: str) -> Reading:
     )
 
 
-QUARTERS = (
-    "\nThe first picture is the whole screen. The next four are its quarters, enlarged and "
-    "overlapping a little: top left, top right, bottom left, bottom right. Use them to read "
-    "small symbols exactly; write each line once."
-)
-
-
-def quarters(frame: Path, share: float = 0.55, width: int = 1280) -> list[Path]:
-    # A model gives a picture a fixed number of tokens whatever its size, too few for the
-    # subscripts and small labels of a whole frame; each quarter, enlarged, gets as many again.
-    from PIL import Image
-
-    out = frame.parent / "quarters"
-    paths = [out / f"{frame.stem}_{k}.jpg" for k in range(4)]
-    if all(path.exists() for path in paths):
-        return paths
-    out.mkdir(exist_ok=True)
-    with Image.open(frame) as picture:
-        w, h = picture.size
-        cw, ch = round(w * share), round(h * share)
-        corners = [(0, 0), (w - cw, 0), (0, h - ch), (w - cw, h - ch)]
-        for path, (x, y) in zip(paths, corners, strict=True):
-            box = (x, y, x + cw, y + ch)
-            part = picture.crop(box).resize((width, int(width * h / w)), Image.LANCZOS)
-            part.save(path, quality=92)
-    return paths
-
-
 def plain(text: str) -> Reading:
     # A reader that only transcribes gives no flags and no confidence; zero confidence sends
     # every such screen on to the image model, which is where figures get described.
@@ -96,9 +68,7 @@ def plain(text: str) -> Reading:
     return Reading(lines=lines, confidence=0.0)
 
 
-def read(
-    complete, client, frame: Path, model: str, with_quarters: bool = False, as_text: bool = False
-) -> Reading:
+def read(complete, client, frame: Path, model: str, as_text: bool = False) -> Reading:
     if as_text:
         text, usage, hit = cache.call(complete, client, "transcribe", [frame], model)
         reading = plain(text)
@@ -106,9 +76,7 @@ def read(
         return reading
     # The confidence is the reader's own rating of its reading: small models carry no native
     # score, so this is the proxy Rule 1 uses.
-    prompt = PROMPT + QUARTERS if with_quarters else PROMPT
-    pictures = [frame, *quarters(frame)] if with_quarters else [frame]
-    text, usage, hit = cache.call(complete, client, prompt, pictures, model)
+    text, usage, hit = cache.call(complete, client, PROMPT, [frame], model)
     reading = parse(text)
     reading.usage, reading.cache_hit = usage, hit
     return reading

@@ -50,7 +50,6 @@ def test_every_key_goes_to_the_judge():
     assert judge.needs_judge("No coupling with host")
     assert judge.needs_judge("mRNA")
     assert not judge.needs_judge("")
-    assert judge.needs_judge("eguipment")
     assert judge.needs_judge("Pharmacological screening; Toxicity tests")
     assert judge.parse("Same.") == "same"
     assert judge.parse("It is partly right") == "partly"

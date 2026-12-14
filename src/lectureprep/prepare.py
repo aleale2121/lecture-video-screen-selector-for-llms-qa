@@ -53,7 +53,6 @@ def prepare(
     whisper_model: str = "small",
     reasons: tuple[str, ...] | None = None,
     use_selector: bool = False,
-    quarters: bool = False,
     force: bool = False,
     workers: int = 4,
     log=print,
@@ -117,7 +116,7 @@ def prepare(
         # Screens are independent, so several are read at once; the reader thinks for a while.
         reading = reader.read(
             read_model.complete, read_client, shot.frame, config.MODEL_IDS[reader_provider],
-            with_quarters=quarters, as_text=getattr(read_model, "PLAIN_TEXT", False),
+            as_text=getattr(read_model, "PLAIN_TEXT", False),
         )  # fmt: skip
         said = speech_around(speech, shot.start, shot.end, margin)
         fired, reason = rule1.decide(reading, said, reasons)
@@ -181,8 +180,7 @@ def prepare(
             "reader": config.MODEL_IDS[reader_provider],
             "vision": config.MODEL_IDS[vision_provider],
         },
-        "parameters": {"reader_quarters": quarters,
-                       **{k: v for k, v in {**config.WRAPPER, **(detect_params or {})}.items()
+        "parameters": {**{k: v for k, v in {**config.WRAPPER, **(detect_params or {})}.items()
                           if k != "rule1_reasons"}},
         "prepared": str(out),
     }  # fmt: skip

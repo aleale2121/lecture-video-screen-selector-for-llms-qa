@@ -19,9 +19,7 @@ Verdict:"""
 
 
 def needs_judge(key: str) -> bool:
-    # Every answer with a key goes to the judge; the word rule is kept only as a second opinion.
-    # A typo in the key ("eguipment") or a formula in another form must not fail a right answer.
-    # A key that is one symbol (%, θ, ⊗) has no word tokens, and the word rule fails it always.
+    # Every answer with a key goes to the judge; the word rule is kept as a second opinion.
     return bool(key.strip())
 
 

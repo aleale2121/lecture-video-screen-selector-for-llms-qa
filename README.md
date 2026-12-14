@@ -126,7 +126,6 @@ redistributed and have to be fetched from their sources.
 | `data/testset/sets/comparison_875.txt` | the 875 questions answered by all three models in Study 1 (700 shown-only, 175 checks) |
 | `data/testset/sets/study3_415.txt` | the 415 questions of Study 3 (301 shown-only, 114 checks) |
 | `data/testset/sets/study3_clip_100.txt` | the 100 of them also asked on Gemini with a ten-minute clip |
-| `data/testset/key_corrections.jsonl` | the 49 answer keys corrected after comparing them with the slide, with the earlier key |
 | `data/testset/real_mistakes.jsonl` | the 32 Study 2 items: the lecture's version, the correct version, the question, a control question on a correct point in the same minute |
 | `data/selector/screen_labels.jsonl` | one label per detected screen: keep, same, drop or out |
 | `data/selector/pairs.jsonl`, `split.json` | the 52,234 training pairs and the lecture split |
