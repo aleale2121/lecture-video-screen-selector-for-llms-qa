@@ -21,7 +21,7 @@ venv/
 .coverage
 htmlcov/
 
-# media, caches, run outputs 
+# media, caches, run outputs
 data/raw/
 data/cache/
 runs/

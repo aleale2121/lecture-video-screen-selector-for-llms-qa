@@ -5,12 +5,25 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lectureprep"
 version = "0.1.0"
-description = "Prepares a lecture video once so a language model can answer from what was said and shown"
+description = "What language models miss in lecture videos, and a wrapper with a trained screen selector"
 requires-python = ">=3.11"
-dependencies = ["python-dotenv", "yt-dlp", "faster-whisper"]
+dependencies = [
+    "python-dotenv",
+    "yt-dlp",
+    "faster-whisper",
+    "openai",
+    "anthropic",
+    "google-genai",
+    "numpy",
+    "pillow",
+]
 
 [project.optional-dependencies]
 dev = ["ruff", "pytest"]
+dashboard = ["streamlit", "pandas"]
+selector = ["torch", "torchvision"]
+# GLM-OCR as a local document reader.
+glm = ["torch", "transformers"]
 
 [project.scripts]
 lectureprep = "lectureprep.cli:main"
