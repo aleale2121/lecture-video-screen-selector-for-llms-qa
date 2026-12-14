@@ -15,6 +15,6 @@ def test_no_command_prints_help(capsys):
     assert "usage" in capsys.readouterr().out
 
 
-def test_unbuilt_command_says_so(capsys):
-    assert main(["prepare", "lecture.mp4"]) == 2
-    assert "not built yet" in capsys.readouterr().err
+def test_missing_video_is_refused(capsys):
+    assert main(["prepare", "no-such-lecture.mp4"]) == 2
+    assert "no such video" in capsys.readouterr().err
