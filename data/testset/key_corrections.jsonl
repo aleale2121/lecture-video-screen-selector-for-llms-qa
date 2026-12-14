@@ -1,0 +1,49 @@
+{"item_id": "IPP-A21D2_17", "old_answer": "Not Phase 1", "answer": "Phase 1"}
+{"item_id": "MLP-ml1-01_42", "old_answer": "$c_t = f_t \\odot c_{t-1} + i_t \\odot g_t$", "answer": "$c_t = f_t c_{t-1} + i_t \\tanh(W_{xc}x_t + W_{hc}h_{t-1} + b_c)$"}
+{"item_id": "MLP-ml1-04_20", "old_answer": "$\\theta f(x_1)+(1-\\theta)f(x_2)$", "answer": "$t f(x_1) + (1-t) f(x_2)$"}
+{"item_id": "MLP-ml1-04_45", "old_answer": "$x \\cdot (1-p) + f(x) \\cdot p$", "answer": "$Y = \\Theta_1 \\odot X + \\Theta_2 \\odot F(X)$"}
+{"item_id": "MLP-ml1-06_54", "old_answer": "a^{<2>}", "answer": "$z^{(2)}$"}
+{"item_id": "MLP-ml1-06_56", "old_answer": "$a^{\\langle 3 \\rangle}$", "answer": "$z^{(3)}$"}
+{"item_id": "MLP-ml1-06_57", "old_answer": "$\\mathrm{LSTM}_2^{(\\leftarrow)}$", "answer": "$\\mathrm{LSTM}_2^{(2)}$"}
+{"item_id": "MLP-ml1-06_59", "old_answer": "$\\mathrm{LSTM}_{3}^{(2)}$", "answer": "$\\mathrm{LSTM}_2^{(3)}$"}
+{"item_id": "MLP-ml1-07_51", "old_answer": "MAP 0.585 ± 0.004, Prec@50 0.836 ± 0.001", "answer": "MAP 0.585 ± 0.004, Prec@50 0.836 ± 0.004"}
+{"item_id": "MLP-ml1-07_63", "old_answer": "$w_1^{(v)}$ $w_2^{(v)}$ $\\cdots$ $w_r^{(v)}$", "answer": "$w_v^{(1)}$ $w_v^{(2)}$ $\\cdots$ $w_v^{(r)}$"}
+{"item_id": "MLP-ml1-08_26", "old_answer": "Σ_{X,X} = var(X) = E[(X − E[X])(X − E[X])^T] = E[XX^T]", "answer": "$\\Sigma_X = \\Sigma_{X,X} = var(X) = E[(X - E[X])(X - E[X])^T] = E[\\overline{X}\\overline{X}^T]$"}
+{"item_id": "MLP-ml1-08_63", "old_answer": "$Z^{(\\cdot,1)}$", "answer": "$Z^{(M,1)}$"}
+{"item_id": "MLP-ml1-08_64", "old_answer": "$\\min_{\\{\\Theta^{(1)},\\Theta^{(2)},\\Theta^{(L,1)},\\Theta^{(L,2)},\\mathbf{H}\\}}\\frac{1}{V}\\sum_{v=1}^{V}\\left(\\left\\|\\mathbf{x}^{(v)}-\\mathbf{z}^{(M,v)}\\right\\|_F^2+\\lambda\\left\\|\\mathbf{z}^{(M,v)}-G(\\mathbf{x}^{(v)})\\right\\|_F^2\\right)$", "answer": "$\\min_{\\{\\Theta_{ae}^{(v)},\\Theta_{dg}^{(v)}\\}_{v=1}^{V},\\,H}\\ \\frac{1}{2}\\sum_{v=1}^{V}\\left(\\left\\|X^{(v)}-Z^{(M,v)}\\right\\|_F^2+\\lambda\\left\\|Z^{(\\frac{M}{2},v)}-G^{(L,v)}\\right\\|_F^2\\right)$"}
+{"item_id": "MLP-ml1-09_2", "old_answer": "guy in yellow shirt riding bike", "answer": "guy in yellow dribbling ball"}
+{"item_id": "MLP-ml1-09_20", "old_answer": "$L(\\theta_1,\\theta_2,W_x,W_y)=\\|f_{\\theta_1}(X)W_x-f_{\\theta_2}(Y)W_y\\|_F^2$", "answer": "$L(\\theta_1,\\theta_2,W_x,W_y) = \\|f_{\\theta_1}(X)W_x - f_{\\theta_1}(Y)W_y\\|_F^2$"}
+{"item_id": "MLP-ml1-10_16", "old_answer": "$x_2 + p_2$", "answer": "$x_2$ $p_2$ (two cells side by side in one box, no plus sign)"}
+{"item_id": "MLP-ml1-10_36", "old_answer": "$Z_L \\in \\mathbb{R}^{T_L \\times d}$", "answer": "$Z_L \\in \\mathbb{R}^{T_L \\times 2d}$"}
+{"item_id": "MLP-ml1-10_37", "old_answer": "$K_\\beta \\in \\mathbb{R}^{T \\times d_k}$", "answer": "$K_\\beta \\in \\mathbb{R}^{T_\\beta \\times d_k}$"}
+{"item_id": "MLP-ml1-10_58", "old_answer": "1 2 3 4 5 6 7 8 9", "answer": "1 2 3 4 5 6 7 7 8"}
+{"item_id": "MLP-ml1-11_7", "old_answer": "$y = f_o(x)$, where $y^t = (y_1^t, y_2^t, ..., y_K^t, y_{\\emptyset}^t)$ for 'blank' or no label", "answer": "$y = f_\\theta(x)$, where $y^t = (y_1^t, y_2^t, \\ldots, y_L^t, y_{L+1}^t)$, with $y_{L+1}^t$ for 'blank' or no label"}
+{"item_id": "MLP-ml1-11_12", "old_answer": "$L(p_1^s, p_l^t)=\\sum_{t=1}^{l}\\left\\|x_{p_t^s} - y_{p_t^t}\\right\\|_2^2$", "answer": "$L(p_t^x,p_t^y) = \\sum_{t=1}^{l} \\| x_{p_t^x} - y_{p_t^y} \\|_2^2$"}
+{"item_id": "MLP-ml1-11_18", "old_question": "What are the formulas for the reverse soft nearest-neighbor weight β_k and the decoding loss L_dec?", "question": "What are the formulas for the reverse soft nearest-neighbor weight β_k and the loss L_cbr?", "old_answer": "$\\beta_k = \\frac{e^{-||\\tilde{v}-u_k||^2}}{\\sum_{j}^{N} e^{-||\\tilde{v}-u_j||^2}}$ $L_{cyc} = \\frac{|i-\\mu|^2}{\\sigma^2} + \\lambda \\log(\\sigma)$", "answer": "$\\beta_k = \\frac{e^{-||\\tilde{v}-u_k||^2}}{\\sum_j^N e^{-||\\tilde{v}-u_j||^2}}$; $L_{cbr} = \\frac{|i-\\mu|^2}{\\sigma^2} + \\lambda \\log(\\sigma)$"}
+{"item_id": "MLP-ml1-11_41", "old_answer": "filter_color[yellow]", "answer": "filter_yellow"}
+{"item_id": "MLP-ml1-11_42", "old_answer": "Exist(At(RelateShape,FilterRed,RelateLeft,FilterSphere))()", "answer": "Exist(AERelate(Shape, Filter(Red, Relate(Left, Filter(Sphere)))))"}
+{"item_id": "MLP-ml1-12_46", "old_answer": "$z \\sim \\mathcal{N}(0, I)$", "answer": "$z \\sim N(0,1)$"}
+{"item_id": "MLP-ml1-13_27", "old_answer": "Φ(h; θ) = φ12(h1, h2; θ) × φ16(h1, h6; θ) × φ26(h2, h6; θ) × φ25(h2, h5; θ) × φ45(h4, h5; θ) × φ34(h3, h4; θ) × ψ1(h1; θ1) × ψ5(h5; θ5) × φ345(h3, h4, h5; θ345)", "answer": "$\\Phi(h;\\theta) = \\phi_{12}(h_1,h_2;\\theta_{12}) \\times \\phi_{16}(h_1,h_6;\\theta_{16}) \\times \\phi_{26}(h_2,h_6;\\theta_{26}) \\times \\phi_{25}(h_2,h_5;\\theta_{25}) \\times \\phi_{45}(h_4,h_5;\\theta_{45}) \\times \\phi_{34}(h_3,h_4;\\theta_{34}) \\times \\psi_1(h_1;\\theta_1) \\times \\psi_5(h_5;\\theta_5) \\times \\phi_{345}(h_3,h_4,h_5;\\theta_{345})$"}
+{"item_id": "MLP-ml1-13_41", "old_answer": "$a^* = \\arg\\max_a p(h_i = a \\mid x; \\theta)$", "answer": "$a^* = \\arg\\max_{a} p(h_t = a|x; \\theta)$"}
+{"item_id": "MLP-ml1-13_42", "old_answer": "$p(y,h|x;\\theta) = \\frac{1}{Z(x;\\theta)} \\exp \\left[ \\sum_t \\theta^x \\cdot f^x(h_t,x_t) + \\sum_t \\theta^e \\cdot f^e(h_t,h_{t+1},y) + \\sum_t \\theta^y \\cdot f^y(y,h_t) \\right]$", "answer": "$p(y,h|x;\\theta) = \\frac{1}{Z(x;\\theta)} \\exp \\left\\{ \\sum_t \\theta^x \\cdot f^x(h_t,x_t) + \\sum_t \\theta^e \\cdot f^e(h_t,h_{t-1},y) + \\sum_t \\theta^y \\cdot f^y(y,h_t) \\right\\}$"}
+{"item_id": "MLP-ml1-13_46", "old_answer": "$p(y \\mid x; \\theta) \\propto \\exp\\left\\{ \\sum_t \\theta^x \\cdot f^x(y_t, x_t) + \\sum_t \\theta^e \\cdot f^e(y_t, y_{t-1}) \\right\\}$", "answer": "$p(y \\mid x; \\theta) \\propto \\exp\\left\\{\\sum_i \\theta^x \\cdot f^x(y_i, x_i) + \\sum_i \\theta^e \\cdot f^e(y_i,y_{i-1})\\right\\}$"}
+{"item_id": "MLP-ml1-13_53", "old_answer": "p(y|x;θ) = 1/((2π)^{T/2}|Σ|^{1/2}) exp( -1/2 (y-μ)^T Σ^{-1}(y-μ) )", "answer": "$p(y|x; \\theta) = \\frac{1}{(2\\pi)^{n/2} |\\Sigma|^{1/2}} \\exp\\left(-\\frac{1}{2}(y-\\mu)^T\\Sigma^{-1}(y-\\mu)\\right)$"}
+{"item_id": "MLP-ml1-13_55", "old_answer": "$f^{k\\phi}(y_t, y_{t-k}) = -\\frac{1}{2}(y_t - y_{t-k})^2$", "answer": "$f^{e_k}(y_t, y_{t-k}) = -\\frac{1}{2}(y_t - y_{t-k})^2$"}
+{"item_id": "MLP-ml1-13_57", "old_answer": "Computation of marginals $q_{i,t}^{(s)}(y_i)$ via filtering for $t \\in \\{1,\\ldots,T\\}$", "answer": "Computation of marginals $q^{t}_{(x,y),i}(\\hat{y}_i)$ via filtering for $t \\in \\{1,\\ldots,T\\}$"}
+{"item_id": "MLP-ml1-15_45", "old_answer": "$Q(s,a_1,w) \\dots Q(s,a_N,w)$", "answer": "$Q(s,a_1,w) \\cdots Q(s,a_m,w)$"}
+{"item_id": "MLP-ml1-15_57", "old_answer": "$M_{t,l}(x_t, x_l) = M_t(x_t) \\odot M_l(x_l)$", "answer": "$M_{G,A}(x_I, x_L) = M(a_L) \\odot x_I$"}
+{"item_id": "MLP-ml1-16_30", "old_answer": "$p_\\theta(w|h_3, y_2^s)$", "answer": "$p_\\theta(w \\mid w_2^g, h_2)$"}
+{"item_id": "MLS-2AA0B_3", "old_answer": "noncorpact", "answer": "noncompact"}
+{"item_id": "MLS-99933_6", "old_answer": "$IRIP^2$", "answer": "The sphere $S^2$ (sides $a a^{-1}$) and the real projective plane $\\mathbb{RP}^2$ (sides $a a$)"}
+{"item_id": "NIH-0CA44_13", "old_answer": "p.A838GfsX16", "answer": "p.A638GfsX16"}
+{"item_id": "NIH-1290B_7", "old_answer": "H3K27Ac H3K4me2", "answer": "H3K27Ac, H3K4me2 and H3K4me1"}
+{"item_id": "NIH-1290B_10", "old_answer": "E proteins", "answer": "Notch and E proteins"}
+{"item_id": "NIH-28DAE_48", "old_answer": "$T(t)=1-\\frac{v_{p} D_{R}\\left(x\\left(c p_{F}\\right)+y\\left(c p_{F}\\right)+z\\left(c p_{F}+\\delta\\right)\\right)}{J}$", "answer": "$T(t)=1-\\frac{\\nu_{p} D_{R}\\left(x\\left(\\epsilon p_{F}\\right)+y\\left(c \\epsilon p_{F}\\right)+z\\left(\\epsilon p_{F}+\\delta\\right)\\right)}{J}$"}
+{"item_id": "NIH-29F22_20", "old_answer": "MatureIL-18", "answer": "Mature IL-1β"}
+{"item_id": "NIH-7B4FC_25", "old_answer": "Arg112", "answer": "Arg132"}
+{"item_id": "NIH-93AC3_11", "old_answer": "c^{2}+b^{2}=c x+c(c-x)=c^{2}", "answer": "$a^{2}+b^{2}=c x+c(c-x)=c^{2}$"}
+{"item_id": "NIH-93AC3_24", "old_answer": "soxP-1, soxP-2, soxB-1, smad6/7, inx-13, pbx-1, fgfr-4 and nik-1", "answer": "soxP-1, soxP-2, soxB-1, smad6/7, inx-13, pbx-1, fgfr-4 and nlk-1"}
+{"item_id": "NIH-A9824_16", "old_answer": "Validation log10(u)", "answer": "Validation log10(μ)"}
+{"item_id": "NIH-D8BE0_29", "old_answer": "n>70000", "answer": "k>70000"}
+{"item_id": "NIH-FA87D_16", "old_answer": ">160 Participants", "answer": "≥160 Participants"}
+{"item_id": "NIH-FA87D_24", "old_answer": "an unending source of fear--but often yields ite certainty", "answer": "little certainty"}

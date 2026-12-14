@@ -2,26 +2,34 @@ import argparse
 import sys
 from pathlib import Path
 
-from lectureprep.records import read_jsonl, validate
+from lectureprep import config, testset
+from lectureprep.records import read_jsonl, validate_mistake, validate_question
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Check every record in a test-set JSONL file.")
-    parser.add_argument("path", type=Path)
-    parser.add_argument("--study", choices=["study1", "study2"], help="defaults from the file name")
-    args = parser.parse_args()
-
-    study2_names = ("study2", "real_mistakes")
-    study = args.study or ("study2" if any(n in args.path.name for n in study2_names) else "study1")
-    records = read_jsonl(args.path)
+def check(path: Path, validate) -> tuple[list[dict], int]:
+    records = read_jsonl(path)
     bad = 0
     for record in records:
-        problems = validate(record, study)
+        problems = validate(record)
         if problems:
             bad += 1
             print(f"{record.get('item_id', '?')}: " + "; ".join(problems))
-    print(f"{len(records)} records, {bad} with problems, checked with the {study} rules")
-    return 1 if bad else 0
+    print(f"{path.name}: {len(records)} records, {bad} with problems")
+    return records, bad
+
+
+def main() -> int:
+    argparse.ArgumentParser(description="Check every file of the test set.").parse_args()
+    questions, bad = check(testset.STUDY1, validate_question)
+    _, bad_mistakes = check(config.TESTSET / "real_mistakes.jsonl", validate_mistake)
+    ids = {q["item_id"] for q in questions}
+    unknown = 0
+    for path in sorted(testset.SETS.glob("*.txt")):
+        listed = path.read_text().split()
+        missing = [i for i in listed if i not in ids]
+        unknown += len(missing)
+        print(f"{path.name}: {len(listed)} ids, {len(missing)} not in the test set")
+    return 1 if bad or bad_mistakes or unknown else 0
 
 
 if __name__ == "__main__":

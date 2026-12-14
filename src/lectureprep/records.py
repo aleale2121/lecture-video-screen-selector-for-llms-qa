@@ -1,24 +1,35 @@
 import json
 import re
-from dataclasses import asdict, dataclass, field, fields, is_dataclass
+from dataclasses import asdict, dataclass, fields, is_dataclass
 from pathlib import Path
 
-SOURCES = ("m3av", "mlp", "youtube")
 STYLES = ("slides", "whiteboard", "screen_rec")
 CONTENT_TYPES = ("equation", "code", "table", "diagram", "prose")
-KINDS = ("shown_only", "speech_check")
-GRADE_MODES = ("exact", "normalized", "judge")
-CHANGE_TYPES = ("number", "sign", "method_name", "result")
+QUESTION_KINDS = ("shown_only", "speech_check")
 ERROR_LOCATIONS = ("speech", "slide", "transcript")
-POPULARITY = ("popular", "obscure")
-LINE_KINDS = ("speech", "screen", "screen_desc")
-LINE_SOURCES = ("captions", "whisper", "reader", "vision")
-RULE1_REASONS = ("missing_from_speech", "figure", "diagram", "handwriting", "low_conf", "none")
-VERDICTS = ("lecture", "textbook", "flags", "other")
 
 
 @dataclass
-class TestItem:
+class Question:
+    """One line of data/testset/study1.jsonl: a question about one screen of one lecture."""
+
+    item_id: str
+    lecture_id: str
+    screen_index: int
+    source: str
+    kind: str
+    content_type: str
+    has_figure: bool
+    target_lines: list[str]
+    question: str
+    answer: str
+
+
+@dataclass
+class Mistake:
+    """One line of data/testset/real_mistakes.jsonl: a verified mistake in a lecture, with a
+    question whose answer in the video is the mistaken claim."""
+
     item_id: str
     lecture_id: str
     source: str
@@ -37,10 +48,6 @@ class TestItem:
     grade_mode: str
     verified: bool = False
     notes: str = ""
-
-
-@dataclass
-class Study2Item(TestItem):
     original_claim: str = ""
     changed_claim: str = ""
     change_type: str = ""
@@ -49,6 +56,9 @@ class Study2Item(TestItem):
     popularity: str = ""
     altered_asset: str = ""
     errata_source: str = ""
+    answer_kind: str = ""
+    control_question: str = ""
+    control_answer: str = ""
 
 
 @dataclass
@@ -67,62 +77,40 @@ class PreparedLine:
     term_fix: dict | None = None
 
 
-@dataclass
-class RunResult:
-    run_id: str
-    study: str
-    item_id: str
-    model: str
-    model_id: str
-    condition: str
-    prompt_style: str
-    altered: bool
-    input_mode: str
-    n_frames: int
-    prompt_hash: str
-    answer: str
-    correct: bool | None = None
-    needs_screen: bool | None = None
-    grade_mode: str = ""
-    grader_model: str = ""
-    verdict: str = ""
-    false_flag: bool | None = None
-    rule2_fired: bool = False
-    rule2_claims: list[str] = field(default_factory=list)
-    tokens_in: int = 0
-    tokens_out: int = 0
-    usd: float = 0.0
-    seconds: float = 0.0
-    cache_hit: bool = False
-    error: str = ""
-    ts: str = ""
-
-
-_ENUMS = {
-    "source": SOURCES,
-    "style": STYLES,
-    "content_type": CONTENT_TYPES,
-    "kind": KINDS,
-    "grade_mode": GRADE_MODES,
-}
-_STUDY2_ENUMS = {"error_location": ERROR_LOCATIONS, "popularity": POPULARITY}
 _TIMESTAMP = re.compile(r"^\d{2}:\d{2}:\d{2}$")
 
 
-def validate(record: dict, study: str = "study1") -> list[str]:
-    cls = Study2Item if study == "study2" else TestItem
-    problems = [f"missing {f.name}" for f in fields(cls) if f.name not in record]
-    enums = {**_ENUMS, **_STUDY2_ENUMS} if study == "study2" else _ENUMS
-    for name, allowed in enums.items():
-        if name in record and record[name] not in allowed:
-            problems.append(f"{name} must be one of {', '.join(allowed)}, got {record[name]!r}")
-    if (
-        study == "study2"
-        and "change_type" in record
-        and not record.get("real_mistake")
-        and record["change_type"] not in CHANGE_TYPES
-    ):
-        problems.append(f"change_type must be one of {', '.join(CHANGE_TYPES)} unless real_mistake")
+def _missing(record: dict, cls) -> list[str]:
+    return [f"missing {f.name}" for f in fields(cls) if f.name not in record]
+
+
+def _empty(record: dict, names: tuple[str, ...]) -> list[str]:
+    return [f"{name} is empty" for name in names if name in record and not record[name]]
+
+
+def _enum(record: dict, name: str, allowed: tuple[str, ...]) -> list[str]:
+    if name in record and record[name] not in allowed:
+        return [f"{name} must be one of {', '.join(allowed)}, got {record[name]!r}"]
+    return []
+
+
+def validate_question(record: dict) -> list[str]:
+    return [
+        *_missing(record, Question),
+        *_enum(record, "kind", QUESTION_KINDS),
+        *_enum(record, "content_type", CONTENT_TYPES),
+        *_empty(record, ("item_id", "lecture_id", "question", "answer")),
+    ]
+
+
+def validate_mistake(record: dict) -> list[str]:
+    problems = [
+        *_missing(record, Mistake),
+        *_enum(record, "style", STYLES),
+        *_enum(record, "content_type", CONTENT_TYPES),
+        *_enum(record, "error_location", ERROR_LOCATIONS),
+        *_empty(record, ("item_id", "lecture_id", "question", "answer_key")),
+    ]
     if not _TIMESTAMP.match(str(record.get("timestamp", ""))):
         problems.append(f"timestamp must be HH:MM:SS, got {record.get('timestamp')!r}")
     start, end = record.get("clip_start"), record.get("clip_end")
@@ -130,18 +118,6 @@ def validate(record: dict, study: str = "study1") -> list[str]:
         problems.append(
             f"clip bounds must satisfy 0 <= clip_start < clip_end, got {start} and {end}"
         )
-    for name in ("slide_text", "shown_only"):
-        value = record.get(name)
-        if value is not None and not (
-            isinstance(value, list) and all(isinstance(x, str) for x in value)
-        ):
-            problems.append(f"{name} must be a list of strings")
-    for name in ("verified", "real_mistake"):
-        if name in record and not isinstance(record[name], bool):
-            problems.append(f"{name} must be true or false")
-    for name in ("item_id", "lecture_id", "question", "answer_key"):
-        if name in record and not record[name]:
-            problems.append(f"{name} is empty")
     return problems
 
 
