@@ -21,7 +21,9 @@ def duration(video: Path) -> float:
     return float(probe.stdout.strip())
 
 
-def cut_clip(video: Path, start: float, end: float, out: Path, mute: bool = False) -> Path:
+def cut_clip(
+    video: Path, start: float, end: float, out: Path, mute: bool = False, height: int | None = None
+) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     # -t rather than -to: with -ss before -i, some ffmpeg versions count -to from the seek point.
     command = [
@@ -36,6 +38,8 @@ def cut_clip(video: Path, start: float, end: float, out: Path, mute: bool = Fals
     ]
     command += ["-i", str(video)]
     command += ["-an"] if mute else ["-c:a", "aac"]
+    if height:
+        command += ["-vf", f"scale=-2:{height}"]
     command += ["-c:v", "libx264", "-preset", "veryfast", "-movflags", "+faststart", str(out)]
     subprocess.run(command, check=True)
     return out

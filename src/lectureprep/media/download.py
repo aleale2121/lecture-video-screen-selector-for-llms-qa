@@ -40,7 +40,7 @@ def download_video(url: str, out_dir: Path, max_height: int = 720) -> Path:
 
 
 def download_captions(url: str, out_dir: Path, lang: str = "en") -> Path | None:
-    # Creator captions only. Auto-generated ones are what Whisper replaces (Proposal, Data).
+    # Creator captions only. Auto-generated ones are what Whisper replaces.
     out_dir.mkdir(parents=True, exist_ok=True)
     video_id = youtube_id(url)
     existing = sorted(out_dir.glob(f"{video_id}.{lang}*.vtt"))

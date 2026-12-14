@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from lectureprep.m3av import Lecture, Screen, SpeechSegment, guess_content_type, screen_candidates
+from lectureprep.m3av import (
+    Lecture,
+    Screen,
+    SpeechSegment,
+    guess_content_type,
+    screen_candidates,
+    speech_check_candidates,
+)
 
 
 def lecture() -> Lecture:
@@ -57,3 +64,22 @@ def test_content_type_guesses():
     assert guess_content_type("p38/JNK-P") == "prose"
     assert guess_content_type("J.Kasting(2004)Scientific American") == "prose"
     assert guess_content_type("Wednesday, November 13, 2013 3: 00 p.m.") == "prose"
+    assert guess_content_type("OND\\CDER\\DNP (Div Neurology Products)") == "prose"
+    assert guess_content_type("PD-1++ LAG3+ TIM3+") == "prose"
+    assert guess_content_type("0=HO=>Signaling") == "prose"
+    assert guess_content_type("items.forEach((x) => { total++; })") == "code"
+    assert guess_content_type("6 my_str.translate(tbl)") == "code"
+    assert guess_content_type("def f(x, y): z=0 for val in x: if val<y: z+=1") == "code"
+    assert guess_content_type("Cronan.J.E.etal(2005)Adv.Microb.Physiol.50.103-146") == "prose"
+    assert guess_content_type("pen.paper(e.g. vocabulary sheet) and a whiteboard") == "prose"
+
+
+def test_speech_check_finds_a_line_that_was_fully_spoken():
+    speech = [
+        SpeechSegment(0, 10, "", "The step size controls how far we move each iteration.", [])
+    ]
+    screens = [
+        Screen(Path("a.jpg"), 0, 10, "Step size controls how far we move\nMomentum term", "", "x"),
+    ]
+    found = speech_check_candidates(Lecture("T-1", "T", "", speech, screens), margin=0)
+    assert found[0]["spoken_lines"] == ["Step size controls how far we move"]

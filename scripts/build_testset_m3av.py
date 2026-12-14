@@ -22,16 +22,22 @@ def main() -> None:
     )
     parser.add_argument("--margin", type=float, default=30.0, help="seconds of speech on each side")
     parser.add_argument("--limit", type=int, default=0, help="only the first N lectures")
+    parser.add_argument("--sources", nargs="+", default=list(m3av.LECTURE_SOURCES))
     parser.add_argument("--out", type=Path, default=config.CACHE / "shown_only_candidates.jsonl")
     parser.add_argument("--styles", type=Path, default=config.TESTSET / "lecture_styles.csv")
+    parser.add_argument(
+        "--speech-out", type=Path, default=config.CACHE / "speech_check_candidates.jsonl"
+    )
     args = parser.parse_args()
 
-    ids = m3av.lecture_ids()[: args.limit or None]
+    ids = m3av.lecture_ids(tuple(args.sources))[: args.limit or None]
     lectures = [m3av.load(lecture_id) for lecture_id in ids]
-    candidates = []
+    candidates, spoken = [], []
     for lecture in lectures:
         candidates.extend(m3av.screen_candidates(lecture, args.margin))
+        spoken.extend(m3av.speech_check_candidates(lecture, args.margin))
     write_jsonl(args.out, candidates)
+    write_jsonl(args.speech_out, spoken)
     wrote_styles = not args.styles.exists()
     if wrote_styles:
         write_styles(args.styles, lectures)
@@ -54,7 +60,8 @@ def main() -> None:
         print(f"  {kind}: {n}")
     lines = Counter(min(len(c["shown_only"]), 5) for c in candidates)
     print("\nshown-only lines per candidate (5 means 5 or more):", dict(sorted(lines.items())))
-    print(f"\nstyles: {args.styles} {'written' if wrote_styles else 'kept as is'}")
+    print(f"\nscreens with a fully spoken line: {len(spoken)} -> {args.speech_out}")
+    print(f"styles: {args.styles} {'written' if wrote_styles else 'kept as is'}")
 
 
 if __name__ == "__main__":
