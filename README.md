@@ -1,26 +1,96 @@
 # What Language Models Miss in Lecture Videos, and a Trained Screen Selector That Recovers It
 
-Code, test set and trained weights for a study of how language models answer questions about
-lecture videos. A model that is given only the transcript of a lecture never sees the slides.
-A model that is given the video sees them, but a video takes many input tokens. This project
-measures the difference and builds a wrapper between the two.
+Code, test set and trained weights for the paper of the same title (CISC 6080 capstone).
 
-- **Study 1** asks the same questions under five inputs, from the transcript alone to the slide
-  with its typed text, and counts what the transcript loses.
-- **Study 2** takes verified mistakes in published lectures and records whether a model repeats
-  the mistake, gives the correct version without comment, or points the mistake out.
-- **Study 3** tests the wrapper: a transcriber, a screen-change detector and a screen selector
-  model, which we train. The selector keeps each slide once, in its complete state, and discards
-  repeated views, partially built slides and screens with no slide. The model receives the
-  transcript with the selected screens as images.
+## Overview
+
+### The problem
+
+Students ask language models about lecture videos: what a formula on a slide means, what a
+table shows, what the lecturer concluded. Most tools give the model only the transcript,
+because a transcript is small. But a lecture is spoken and shown. An equation, a table row or a
+diagram label that is on the slide and never read aloud is not in the transcript, so the model
+cannot answer from it. Giving the model the video itself restores that content, but a video takes
+far more input tokens than its transcript.
+
+There is a second problem. Lectures contain mistakes, in what is said or on a slide. A model
+that knows the subject may repeat the mistake, or silently answer from its own knowledge, and
+in both cases the student is not told that the lecture and the textbook differ.
+
+### Research questions
+
+1. How much does a model miss when it is given only the transcript, and how much is recovered
+   when it also sees the slide?
+2. When a lecture contains a mistake, does the model repeat it, give the correct version without
+   comment, or point the mistake out?
+3. Can a wrapper built from a transcriber and a trained screen selector recover what the
+   transcript loses, with fewer input tokens than the video?
+
+### What was built
+
+- **A test set.** 3,391 questions on 324 real lectures from two public datasets, M3AV and LPM.
+  2,357 are shown-only questions, whose answer is on the slide and not in the speech
+  (equations, tables, diagrams, prose). 1,034 are check questions whose answer is also spoken.
+  A further 32 items are verified mistakes in published lectures on YouTube.
+- **A test harness.** One script per study gives any of three models a question under a chosen
+  input, records the answer and the input tokens, and a separate model grades the answer
+  against the key.
+- **A wrapper.** It prepares a lecture once:
+
+  ```
+  video ──► transcriber ───────────────────────────────┐
+        └─► screen-change detector ─► screen selector ─┴─► transcript + selected screens
+                                      (trained)             (optionally: screens as text)
+  ```
+
+  The detector reports every change of the screen. The selector, a model we train, compares
+  each detected screen with the last one it kept and answers new slide, same slide or no slide.
+  It keeps each slide once, in its complete state, and discards repeated views, partially built
+  slides and screens with no slide, such as the speaker's camera. The model then receives the
+  transcript with the selected screens as images. An optional step converts the selected
+  screens to text for a model that takes no images.
+
+### The three studies
+
+- **Study 1, the transcript against the slide.** The same questions are asked under five
+  inputs, from the transcript alone to the slide with the transcript and its typed text.
+- **Study 2, responses to lecture mistakes.** Each of the 32 mistakes is asked about with the
+  video, with the transcript only and with no input, plainly and with the instruction to answer
+  only from the video. Each answer is labelled Lecture, Correct, Flag or Other.
+- **Study 3, testing the selected screens.** On 46 lectures held out from selector training,
+  each question is answered from the ten minutes around its slide: the transcript alone, the
+  transcript with the selected screens, and for Gemini the same ten minutes as a video clip.
+
+### Main findings
+
+- From the transcript alone the three models answer 7% to 13% of the shown-only questions.
+  With the slide they answer 86% to 94%.
+- On lecture mistakes the models behave differently. Asked plainly with the video, GPT repeats
+  13 of 32 and flags none, Claude repeats 11 and flags 21, Gemini repeats 17 and flags 9. The
+  instruction to answer only from the video makes all three repeat more mistakes.
+- With the transcript and the selected screens the models answer 91% to 92% of the shown-only
+  questions, against 4% to 9% from the transcript of the same ten minutes. On 100 questions
+  Gemini is as accurate with the selected screens as with the video clip, with about one third
+  of the input tokens.
 
 The models under test are `gpt-6-sol`, `claude-sonnet-5-5` and `gemini-3.8-flash`. DeepSeek
 (`deepseek-flash`) grades the answers and is the default reader in the optional text step. It
 is not one of the models under test.
 
-## Results
+### Where each part of the paper is in the code
 
-Shown-only questions are those whose answer is on the slide and not in the speech.
+| Paper | Code and data |
+|---|---|
+| Data and Test Set | `m3av.py`, `lpm.py`, `cleaning.py`, `pools.py`, `drafting.py`, `scripts/build_testset_*.py`, `data/testset/` |
+| The Test Harness and the Grading | `harness/`, `models/`, `scripts/grade_run.py` |
+| Study 1 | `harness/conditions.py`, `scripts/run_study1.py` |
+| Study 2 | `study2.py`, `scripts/run_study2.py`, `data/testset/real_mistakes.jsonl` |
+| The Wrapper and Its Trained Screen Selector | `transcribe/`, `screens/detect.py`, `screens/selector.py`, `scripts/selector/`, `data/selector/`, `weights/` |
+| The optional text step | `screens/reader.py`, `screens/vision.py`, `rules/rule1.py`, `merge.py`, `prepare.py` |
+| Study 3 | `scripts/run_study3.py` |
+| Every prompt, word for word | [docs/prompts.md](docs/prompts.md) |
+
+## Results
 
 **Study 1**, 700 shown-only questions answered by all three models, share correct:
 
@@ -84,6 +154,7 @@ scripts/
 data/testset/                    the questions (see below)
 data/selector/                   screen labels, lecture split and training pairs
 weights/screen_selector.pt       the trained selector head
+docs/prompts.md                  every prompt sent to a model, and how the paper reports it
 tests/
 ```
 
