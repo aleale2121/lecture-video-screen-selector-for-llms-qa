@@ -11,8 +11,9 @@ repeat one or answer from its own knowledge without saying that the two differ.
 
 The project has three studies on `gpt-6-sol`, `claude-sonnet-5-5` and `gemini-3.8-flash`:
 
-1. **The transcript against the slide.** The same questions are asked under five inputs, from
-   the transcript alone to the slide with the transcript and its typed text.
+1. **The transcript against the slide.** The same questions are asked under six inputs: the
+   transcript alone, four frames of the slide, the frames with the transcript, and for Gemini,
+   which takes video, a clip of the slide without sound, with sound, and with the transcript.
 2. **Responses to lecture mistakes.** For 32 verified mistakes in published lectures, each
    answer is labelled as repeating the mistake, giving the correct version without comment, or
    pointing the mistake out.
@@ -164,9 +165,13 @@ selector" below.
 | Input | GPT | Claude | Gemini |
 |---|---|---|---|
 | Transcript only | 13% | 12% | 7% |
-| The slide (four frames, or a silent clip for Gemini) | 94% | 94% | 86% |
-| The slide and the transcript | 93% | 94% | 86% |
-| Slide, transcript and typed slide text | 95% | 96% | 94% |
+| Four frames of the slide | 94% | 94% | 93% |
+| Four frames and the transcript | 93% | 94% | 93% |
+| Clip without sound | – | – | 86% |
+| Clip with sound | – | – | 85% |
+| Clip with sound and the transcript | – | – | 86% |
+
+GPT and Claude take no audio or video, so the clip inputs are Gemini's alone.
 
 **Study 2**, 32 lecture mistakes, question asked with the video and no further instruction:
 
@@ -266,7 +271,12 @@ python scripts/studies/grade_run.py runs/<run folder>
 ```
 
 GPT and Claude take images, so a clip reaches them as four frames. Gemini receives the clip
-itself, without sound in condition `c1` and with sound from `c2` on.
+itself, without sound in condition `c1` and with sound from `c2` on. To give Gemini the four
+frames as well, add `--as-frames`:
+
+```bash
+python scripts/studies/run_study1.py --provider google --as-frames --conditions c1 c3 --items data/testset/sets/comparison_875.txt --workers 4 --cap 15 --tag gemini_frames
+```
 
 **Study 2.**
 
