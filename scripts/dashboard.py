@@ -7,17 +7,20 @@ and the run folders are on disk; without them the page shows the questions alone
 """
 
 import json
+import threading
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
+from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
 from lectureprep import config, testset
 from lectureprep.datasets import lectures as catalogue
 from lectureprep.harness import study2
-from lectureprep.records import read_jsonl
+from lectureprep.records import read_jsonl, to_timestamp
 from lectureprep.wrapper import answer, prepare
 
 MODELS = ("gpt", "claude", "gemini")
@@ -373,9 +376,206 @@ def study_3() -> None:
         st.image(screens, width=330)
 
 
+PROVIDERS = {"deepseek": "DeepSeek", "openai": "GPT", "anthropic": "Claude", "google": "Gemini"}
+READERS = {**PROVIDERS, "glm": "GLM-OCR (on this machine)"}
+DECISIONS = {"new": "new slide", "same": "same slide", "none": "no slide"}
+
+
+def has_key(provider: str) -> bool:
+    # Read again on every check, so a key added while the dashboard runs is found.
+    load_dotenv(config.ROOT / ".env", override=True)
+    try:
+        return bool(config.api_key(provider))
+    except RuntimeError:
+        return False
+
+
+def with_keys() -> list[str]:
+    return [p for p in PROVIDERS if has_key(p)]
+
+
+def explain(error: Exception) -> str:
+    # What went wrong in words a first-time user can act on, with the provider's own message.
+    name, text = type(error).__name__, str(error).strip()
+    low = f"{name} {text}".lower()
+    if any(w in low for w in ("authentication", "401", "invalid api key", "invalid x-api-key",
+                              "api key not valid", "permissiondenied", "403")):  # fmt: skip
+        lead = "The provider rejected the API key. Check the key in the .env file."
+    elif any(w in low for w in ("402", "insufficient", "credit", "quota", "billing", "429")):
+        lead = "The provider refused the call: the account has no credit left or is over its limit."
+    elif any(w in low for w in ("connection", "timeout", "timed out")):
+        lead = "The provider could not be reached. Check the internet connection and try again."
+    else:
+        lead = "This step failed."
+    return f"{lead}\n\n{name}: {text[:400]}" if text else f"{lead}\n\n{name}"
+
+
+def chosen_video() -> tuple[str, str] | None:
+    # The video and the id its output is stored under, or None until one is given.
+    source = st.radio("Video", ("Upload a file", "YouTube link", "File on this machine"),
+                      horizontal=True)  # fmt: skip
+    if source == "Upload a file":
+        upload = st.file_uploader("Lecture video", type=("mp4", "mov", "mkv", "webm"))
+        if upload is None:
+            return None
+        folder = config.RAW / "uploads"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / Path(upload.name).name
+        if not path.exists() or path.stat().st_size != upload.size:
+            path.write_bytes(upload.getbuffer())
+        return str(path), path.stem
+    if source == "YouTube link":
+        link = st.text_input("Link").strip()
+        return (link, prepare.lecture_id_for(link)) if link.startswith("http") else None
+    name = st.text_input("Path").strip()
+    if name and not Path(name).exists():
+        st.error("No such file.")
+        return None
+    return (name, Path(name).stem) if name else None
+
+
+def show_prepared(lecture_id: str) -> None:
+    lines, summary = prepare.load(lecture_id)
+    selector = summary.get("selector")
+    screens = summary.get("screens", [])
+    a, b, c = st.columns(3)
+    a.metric("Transcript lines", summary["n_speech"])
+    b.metric("Screens detected", selector["candidates"] if selector else len(screens))
+    c.metric("Screens selected", len(screens))
+    tabs = st.tabs(["Selected screens", "Selector decisions", "Transcript", "Screens as text"])
+    with tabs[0]:
+        st.image(
+            [s["frame"] for s in screens],
+            caption=[to_timestamp(s["start"]) for s in screens],
+            width=330,
+        )
+    with tabs[1]:
+        if not selector:
+            st.info("The selector was turned off, so every detected screen is kept.")
+        else:
+            folder = config.SCREENS / lecture_id
+            st.image(
+                [str(folder / f"{d['shot']:03d}.jpg") for d in selector["decisions"]],
+                caption=[DECISIONS.get(d["answer"], d["answer"]) for d in selector["decisions"]],
+                width=220,
+            )
+    with tabs[2]:
+        speech = [x for x in lines if x.kind == "speech"]
+        st.dataframe(
+            pd.DataFrame({"Time": [to_timestamp(x.t_start) for x in speech],
+                          "Spoken": [x.text for x in speech]}),
+            hide_index=True, width="stretch",
+        )  # fmt: skip
+    with tabs[3]:
+        shown = [x for x in lines if x.kind != "speech"]
+        if not summary.get("text_step", True):
+            st.info("The optional text step was not run for this video.")
+        else:
+            st.dataframe(
+                pd.DataFrame({"Time": [to_timestamp(x.t_start) for x in shown],
+                              "Kind": ["description" if x.kind == "screen_desc" else "text"
+                                       for x in shown],
+                              "Text": [x.text for x in shown]}),
+                hide_index=True, width="stretch",
+            )  # fmt: skip
+
+
+def ask_prepared(lecture_id: str) -> None:
+    _, summary = prepare.load(lecture_id)
+    st.subheader("Ask")
+    keyed = with_keys()
+    if not keyed:
+        st.info(
+            "Asking a question calls a language model and needs an API key. Put the key of one "
+            f"provider into the .env file ({', '.join(config.KEY_NAMES.values())}) and this "
+            "section opens. Everything above works without a key."
+        )
+        return
+    request = st.text_input("Question, or notes, summary, quiz")
+    a, b, c = st.columns(3)
+    at = a.text_input("Moment the question is about (HH:MM:SS, optional)").strip()
+    provider = b.selectbox(
+        "Answering model",
+        keyed,
+        format_func=PROVIDERS.get,
+        help="Only the providers whose key is in the .env file are listed.",
+    )
+    sources = ["screens", "text"] if summary.get("text_step", True) else ["screens"]
+    names = {"screens": "Transcript and selected screens", "text": "Prepared transcript (text)"}
+    use = c.selectbox("Answer from", sources, format_func=names.get)
+    if not st.button("Ask", disabled=not request):
+        return
+    with st.spinner("Answering"):
+        try:
+            out = answer.answer(lecture_id, request, at or None, provider, use=use,
+                                log=lambda _: None)  # fmt: skip
+        except Exception as error:
+            st.error(explain(error))
+            return
+    st.markdown(out["answer"])
+    tokens = out["cost"]["draft"].get("tokens_in", 0)
+    st.caption(f"{out['lines_read']} transcript lines and {out['n_frames']} screens read, "
+               f"{tokens:,} input tokens, {out['cost']['seconds']} s")  # fmt: skip
+
+
+def try_wrapper() -> None:
+    st.title("Try the wrapper on a video")
+    st.markdown(
+        "Preparation transcribes the video, detects its screens and runs the trained screen "
+        "selector. It needs no API key. Converting the screens to text and asking a question "
+        "are optional and call a model."
+    )
+    video = chosen_video()
+    a, b = st.columns(2)
+    use_selector = a.checkbox("Trained screen selector", value=True)
+    force = b.checkbox("Prepare again if already prepared")
+    keyed = with_keys()
+    to_text = st.checkbox(
+        "Optional: also convert the selected screens to text",
+        disabled=not keyed,
+        help="Calls a language model, so it needs an API key in the .env file.",
+    )
+    if not keyed:
+        st.caption("No API key in the .env file: preparation only. Add a key for the text "
+                   "step and for questions.")  # fmt: skip
+    reader = vision = "deepseek"
+    if to_text and keyed:
+        a, b = st.columns(2)
+        reader = a.selectbox("Model that reads each screen", [*keyed, "glm"],
+                             format_func=READERS.get)  # fmt: skip
+        vision = b.selectbox("Model that describes figures", keyed, format_func=PROVIDERS.get)
+    if st.button("Prepare", disabled=video is None, type="primary"):
+        log = st.empty()
+        seen: list[str] = []
+        context = get_script_run_ctx()
+
+        def say(line: str) -> None:
+            # The text step reports from worker threads, which may write to the page only
+            # once they carry this run's context.
+            seen.append(line)
+            add_script_run_ctx(threading.current_thread(), context)
+            log.code("\n".join(seen[-12:]))
+
+        with st.spinner("Preparing"):
+            try:
+                prepare.prepare(video[0], "slides", video[1], reader, vision,
+                                use_selector=use_selector, to_text=to_text and bool(keyed),
+                                force=force, log=say)  # fmt: skip
+                st.session_state["prepared"] = video[1]
+            except Exception as error:
+                st.error(explain(error))
+    lecture_id = st.session_state.get("prepared")
+    if lecture_id and (config.PREPARED / f"{lecture_id}.summary.json").exists():
+        st.divider()
+        st.subheader(f"Prepared: {lecture_id}")
+        show_prepared(lecture_id)
+        ask_prepared(lecture_id)
+
+
 def main() -> None:
     st.set_page_config(page_title="Lecture video studies", layout="wide")
-    pages = {"Study 1": study_1, "Study 2": study_2, "Study 3": study_3}
+    pages = {"Study 1": study_1, "Study 2": study_2, "Study 3": study_3,
+             "Try the wrapper": try_wrapper}  # fmt: skip
     pages[st.sidebar.radio("Study", list(pages))]()
 
 
