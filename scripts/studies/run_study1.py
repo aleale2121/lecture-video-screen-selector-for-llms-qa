@@ -23,9 +23,11 @@ CLIPS = config.CACHE / "clips"
 VIDEO_MODELS = {"google"}
 
 
-def clips_for(video: Path, start: float, end: float, max_sec: float, key: str) -> dict[str, Path]:
-    # The clip is the screen's interval, at most max_sec around its middle, at 480p so a
-    # minute of video stays a few megabytes.
+def clips_for(
+    video: Path, start: float, end: float, max_sec: float, key: str, height: int = 480
+) -> dict[str, Path]:
+    # The clip is the screen's interval, at most max_sec around its middle, at 480p by default
+    # so a minute of video stays a few megabytes.
     total = clip.duration(video)
     if end - start > max_sec:
         mid = (start + end) / 2
@@ -35,9 +37,10 @@ def clips_for(video: Path, start: float, end: float, max_sec: float, key: str) -
     start = min(start, end - 1.0)
     out = {}
     for name, mute in (("silent", True), ("sound", False)):
-        path = CLIPS / f"{key}_{name}.mp4"
+        size = "" if height == 480 else f"_{height}"
+        path = CLIPS / f"{key}_{name}{size}.mp4"
         if not path.exists():
-            clip.cut_clip(video, start, end, path, mute=mute, height=480)
+            clip.cut_clip(video, start, end, path, mute=mute, height=height)
         out[name] = path
     return out
 
@@ -116,6 +119,13 @@ def main() -> None:
     parser.add_argument("--conditions", nargs="*", default=list(conditions.CONDITIONS))
     parser.add_argument("--frames", type=int, default=4, help="frames per clip")
     parser.add_argument("--clip-sec", type=float, default=60.0, help="longest clip, video models")
+    parser.add_argument("--clip-height", type=int, default=480, help="clip height in pixels")
+    parser.add_argument(
+        "--as-frames", action="store_true", help="give a video model frames, not the clip"
+    )
+    parser.add_argument(
+        "--wrong-in", type=Path, help="ask only what this graded run answered wrong"
+    )
     parser.add_argument(
         "--window-min", type=float, default=5.0, help="transcript minutes each side"
     )
@@ -165,12 +175,21 @@ def main() -> None:
     loaded: dict[str, m3av.Lecture] = {}
     locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
     needs_video = any(conditions.CONDITIONS[c]["clip"] for c in args.conditions)
-    video_model = args.provider in VIDEO_MODELS
+    video_model = args.provider in VIDEO_MODELS and not args.as_frames
+    wrong = None
+    if args.wrong_in:
+        wrong = {
+            (x["item_id"], x["condition"])
+            for x in read_jsonl(args.wrong_in / "results.jsonl")
+            if x["judge_verdict"] != "same"
+        }
 
     def work(r: dict) -> None:
         nonlocal spent
         key = r["item_id"]
         todo = [c for c in args.conditions if (key, c) not in done]
+        if wrong is not None:
+            todo = [c for c in todo if (key, c) in wrong]
         if not todo or (args.cap is not None and spent >= args.cap):
             return
         with locks[r["lecture_id"]]:
@@ -188,7 +207,9 @@ def main() -> None:
                     return
                 try:
                     if video_model:
-                        clips = clips_for(video, screen.start, screen.end, args.clip_sec, key)
+                        clips = clips_for(
+                            video, screen.start, screen.end, args.clip_sec, key, args.clip_height
+                        )
                     else:
                         frames = frames_for(video, screen.start, screen.end, args.frames, key)
                 except Exception as error:  # noqa: BLE001
@@ -260,6 +281,8 @@ def main() -> None:
                 "conditions": args.conditions,
                 "frames": args.frames,
                 "clip_sec": args.clip_sec if video_model else None,
+                "clip_height": args.clip_height if video_model else None,
+                "wrong_in": str(args.wrong_in) if args.wrong_in else None,
                 "window_min": args.window_min,
                 "items": len({x["item_id"] for x in results}),
                 "date": date.today().isoformat(),
