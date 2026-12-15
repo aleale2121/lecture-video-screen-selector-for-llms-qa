@@ -234,8 +234,12 @@ cd scripts/selector
 ../../.venv/bin/python replay.py              # the trained head applied in sequence
 ```
 
-[notebooks/selector_training.ipynb](notebooks/selector_training.ipynb) runs the training and the
-evaluation step by step and shows the results.
+[notebooks/selector_training.ipynb](notebooks/selector_training.ipynb) goes through the same
+training step by step: the data, the features, the model, the training loop epoch by epoch, five
+runs, and the replay with both the model trained there and the saved weights. It is saved with
+its outputs. To run it, install the `notebook` extra (`pip install -e '.[notebook]'`) and make
+the feature file with `extract_features.py` first. It uses an NVIDIA GPU, an Apple GPU or the
+CPU, whichever is available.
 
 The labels cover 37,779 screens of 309 M3AV lectures and 12,676 screens of 316 LPM videos. The
 45 M3AV lectures of `split.json` and 34 LPM videos are held out for testing. Over five training
