@@ -69,7 +69,7 @@ On the 46 lectures the detector finds 8,599 screens and the selector keeps 2,531
 ## Repository layout
 
 ```
-src/lectureprep/
+lectureprep/
   datasets/      loaders for the two lecture datasets, M3AV and LPM
   testset/       building and loading the test set: what is shown and never spoken,
                  which screens a question can be asked about, question drafts

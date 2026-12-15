@@ -29,7 +29,7 @@ glm = ["torch", "transformers"]
 lectureprep = "lectureprep.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+include = ["lectureprep*"]
 
 [tool.ruff]
 line-length = 100
