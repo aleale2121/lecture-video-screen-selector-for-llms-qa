@@ -282,6 +282,15 @@ quiz: Write ten quiz questions on this lecture with their answers, each answer w
 companion: Write a companion track for this lecture: for each screen, one or two lines a listener who cannot see the screen would need, with its timestamp.
 ```
 
+### Answering from the transcript and the selected screens
+
+- Code: `lectureprep/wrapper/answer.py`, `SYSTEM_SCREENS`, with the same `TASKS`
+- Paper: not reported in the paper; the Study 3 results use the Study 1 answer instruction
+
+```text
+You are answering from one lecture video. Below is its transcript, each line with a timestamp, and the screens selected from the video are attached as images in order of time. Use only this material. After every specific claim, cite the timestamp of the spoken line or of the screen it comes from in square brackets, like [00:12:34]. If the material does not contain what is asked, say so plainly instead of guessing.
+```
+
 ### Listing the hard claims of an answer
 
 - Code: `lectureprep/wrapper/rules/rule2.py`, `EXTRACT`

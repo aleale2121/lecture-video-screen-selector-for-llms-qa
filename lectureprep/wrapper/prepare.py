@@ -1,4 +1,5 @@
 import json
+import shutil
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -53,19 +54,23 @@ def prepare(
     whisper_model: str = "small",
     reasons: tuple[str, ...] | None = None,
     use_selector: bool = False,
+    to_text: bool = True,
     force: bool = False,
     workers: int = 4,
     log=print,
 ) -> tuple[list[PreparedLine], dict]:
-    # The prep stage of Fig. 1, once per video: transcribe, find the screens, read each one,
-    # describe the ones Rule 1 sends on, merge by timestamp with the term fix.
+    # Once per video: transcribe, find the screens and select them. With to_text each selected
+    # screen is also read, described where Rule 1 sends it on, and merged in with the term fix;
+    # without it no model is called and the selected frames are the output.
     started = time.time()
     lecture_id = lecture_id or lecture_id_for(video)
     out = config.PREPARED / f"{lecture_id}.jsonl"
     summary_path = config.PREPARED / f"{lecture_id}.summary.json"
     if out.exists() and summary_path.exists() and not force:
-        lines = [PreparedLine(**r) for r in read_jsonl(out)]
-        return lines, json.loads(summary_path.read_text())
+        summary = json.loads(summary_path.read_text())
+        # A video prepared without the text step is prepared again when the text is asked for.
+        if summary.get("text_step", True) or not to_text:
+            return [PreparedLine(**r) for r in read_jsonl(out)], summary
 
     url = video if video.startswith("http") else None
     path = find_video(url) if url else Path(video)
@@ -104,13 +109,20 @@ def prepare(
 
         shots, selector_decisions = Selector().filter(shots)
         log(f"selector: kept {len(shots)} of {len(selector_decisions)} screens")
+        # The selected frames are also put in a folder of their own, to be looked at.
+        selected = config.SCREENS / lecture_id / "selected"
+        shutil.rmtree(selected, ignore_errors=True)
+        selected.mkdir(parents=True)
+        for shot in shots:
+            shutil.copy(shot.frame, selected / shot.frame.name)
 
-    read_model = adapter(reader_provider)
-    read_client = read_model.client()
-    see_model = adapter(vision_provider)
-    see_client = see_model.client() if vision_provider != reader_provider else read_client
     margin = config.WRAPPER["speech_margin_sec"]
     lock = threading.Lock()
+    if to_text:
+        read_model = adapter(reader_provider)
+        read_client = read_model.client()
+        see_model = adapter(vision_provider)
+        see_client = see_model.client() if vision_provider != reader_provider else read_client
 
     def process(shot: detect.Shot) -> dict:
         # Screens are independent, so several are read at once; the reader thinks for a while.
@@ -144,8 +156,15 @@ def prepare(
             "description": description,
         }
 
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        screens = list(pool.map(process, shots))
+    if to_text:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            screens = list(pool.map(process, shots))
+    else:
+        screens = [
+            {"index": s.index, "start": s.start, "end": s.end, "lines": [], "fired": False,
+             "reason": "none", "description": ""}
+            for s in shots
+        ]  # fmt: skip
 
     lines = merge(lecture_id, speech, source, screens, margin)
     write_jsonl(out, [asdict(line) for line in lines])
@@ -156,6 +175,11 @@ def prepare(
         "transcript_source": source,
         "n_speech": len(speech),
         "n_screens": len(shots),
+        "screens": [
+            {"index": s.index, "start": s.start, "end": s.end, "frame": str(s.frame)}
+            for s in shots
+        ],
+        "text_step": to_text,
         "selector": None if selector_decisions is None else {
             "candidates": len(selector_decisions),
             "kept": len(shots),
@@ -179,7 +203,7 @@ def prepare(
         "models": {
             "reader": config.MODEL_IDS[reader_provider],
             "vision": config.MODEL_IDS[vision_provider],
-        },
+        } if to_text else {},
         "parameters": {**{k: v for k, v in {**config.WRAPPER, **(detect_params or {})}.items()
                           if k != "rule1_reasons"}},
         "prepared": str(out),

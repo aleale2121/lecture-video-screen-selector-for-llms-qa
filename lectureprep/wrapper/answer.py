@@ -2,6 +2,7 @@ import json
 import re
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 from lectureprep import config
 from lectureprep.datasets.m3av import content_tokens
@@ -25,6 +26,14 @@ timestamp and says whether it was spoken, shown on the screen, or is a descripti
 screen. Use only this record. After every specific claim, cite the timestamp of the line it \
 comes from in square brackets, like [00:12:34]. If the record does not contain what is asked, \
 say so plainly instead of guessing.
+"""
+
+SYSTEM_SCREENS = """\
+You are answering from one lecture video. Below is its transcript, each line with a \
+timestamp, and the screens selected from the video are attached as images in order of time. \
+Use only this material. After every specific claim, cite the timestamp of the spoken line or \
+of the screen it comes from in square brackets, like [00:12:34]. If the material does not \
+contain what is asked, say so plainly instead of guessing.
 """
 
 TASKS = {
@@ -86,6 +95,38 @@ def build_prompt(kind: str, request: str, lines: list[PreparedLine]) -> str:
     return f"{SYSTEM}\n{task}\n\nLecture record:\n{render(lines)}\n\n{ask}\n"
 
 
+def screens_in(
+    lines: list[PreparedLine], summary: dict, window: tuple[float, float] | None
+) -> list[tuple[float, Path]]:
+    # The selected screens shown in the window, as (start, frame), in order of time.
+    if "screens" in summary:
+        found = [(s["start"], s["end"], Path(s["frame"])) for s in summary["screens"]]
+    else:
+        # A summary written before the frames were listed: the screen lines name them.
+        seen = {}
+        for x in lines:
+            if x.kind != "speech":
+                seen.setdefault(x.screen_id, (x.t_start, x.t_end))
+        found = [
+            (a, b, config.SCREENS / sid.rsplit("_", 1)[0] / f"{sid.rsplit('_', 1)[1]}.jpg")
+            for sid, (a, b) in seen.items()
+        ]
+    if window:
+        found = [f for f in found if f[1] >= window[0] and f[0] <= window[1]]
+    return [(start, frame) for start, _, frame in sorted(found)]
+
+
+def build_screens_prompt(
+    kind: str, request: str, speech: list[PreparedLine], starts: list[float]
+) -> str:
+    ask = f"Question: {request}" if kind == "question" else f"Request: {request}"
+    times = ", ".join(to_timestamp(t) for t in starts)
+    return (
+        f"{SYSTEM_SCREENS}\n{TASKS[kind]}\n\nTranscript:\n{render(speech)}\n\n"
+        f"The {len(starts)} screens are attached in order, starting at: {times}\n\n{ask}\n"
+    )
+
+
 def answer(
     lecture_id: str,
     request: str,
@@ -94,11 +135,18 @@ def answer(
     rule2_on: bool = True,
     window_min: float | None = None,
     log=print,
+    use: str = "text",
 ) -> dict:
-    # The answer stage of Fig. 1, per request: pick the lines, draft with timestamps, then
-    # Rule 2 on each hard claim.
+    # Per request: pick the lines and draft with timestamps. With use="screens" the model gets
+    # the spoken lines and the selected screens as images; with use="text" it gets the prepared
+    # transcript, and Rule 2 then checks each hard claim.
     started = time.time()
-    lines, _ = prepare.load(lecture_id)
+    lines, summary = prepare.load(lecture_id)
+    if use == "text" and not summary.get("text_step", True):
+        raise ValueError(
+            f"{lecture_id} was prepared without the text step; "
+            "prepare it with --to-text, or answer from the screens"
+        )
     kind = kind_of(request)
     moment = from_timestamp(at) if isinstance(at, str) else at
     if kind == "question" and moment is None:
@@ -108,10 +156,19 @@ def answer(
     model = adapter(provider)
     client = model.client()
     model_id = config.MODEL_IDS[provider]
-    prompt = build_prompt(kind, request, chosen)
-    draft, usage, hit = cache.call(model.complete, client, prompt, [], model_id)
+    frames: list[Path] = []
+    if use == "screens":
+        shown = screens_in(lines, summary, window)
+        frames = [frame for _, frame in shown]
+        speech = [x for x in chosen if x.kind == "speech"]
+        prompt = build_screens_prompt(kind, request, speech, [t for t, _ in shown])
+        rule2_on = False
+    else:
+        prompt = build_prompt(kind, request, chosen)
+    draft, usage, hit = cache.call(model.complete, client, prompt, frames, model_id)
     span = f", {to_timestamp(window[0])} to {to_timestamp(window[1])}" if window else ""
-    log(f"{kind}: {len(chosen)} of {len(lines)} lines read{span}")
+    seen = f", {len(frames)} screens attached" if use == "screens" else ""
+    log(f"{kind}: {len(chosen)} of {len(lines)} lines read{span}{seen}")
     checked = rule2.apply(model.complete, client, model_id, request, draft, lines, on=rule2_on)
     result = {
         "lecture_id": lecture_id,
@@ -120,6 +177,8 @@ def answer(
         "moment": to_timestamp(moment) if moment is not None else None,
         "window": [to_timestamp(w) for w in window] if window else None,
         "lines_read": len(chosen),
+        "use": use,
+        "n_frames": len(frames),
         "model_id": model_id,
         "draft": draft,
         "answer": checked.text,
