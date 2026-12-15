@@ -10,10 +10,10 @@ import torch.nn.functional as F
 from common import FEATURES, PAIRS, read_jsonl, score
 
 from lectureprep import config
-from lectureprep.wrapper.screens.selector import ANSWERS, make_head, pair_input
+from lectureprep.wrapper.screens.selector import ANSWERS, device, make_head, pair_input
 
 HIDDEN = (1024, 512)
-dev = "mps" if torch.backends.mps.is_available() else "cpu"
+dev = device()
 
 
 def load():

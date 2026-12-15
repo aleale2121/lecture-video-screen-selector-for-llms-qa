@@ -3,12 +3,11 @@
 import time
 
 import numpy as np
-import torch
 from common import FEATURES, PAIRS, frames_of, read_jsonl
 
-from lectureprep.wrapper.screens.selector import backbone_features, load_backbone
+from lectureprep.wrapper.screens.selector import backbone_features, device, load_backbone
 
-dev = "mps" if torch.backends.mps.is_available() else "cpu"
+dev = device()
 
 
 def main():

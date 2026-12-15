@@ -17,7 +17,13 @@ def client():
     from lectureprep import config
 
     name = config.MODEL_IDS["glm"]
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = (
+        "cuda"
+        if torch.cuda.is_available()
+        else "mps"
+        if torch.backends.mps.is_available()
+        else "cpu"
+    )
     model = GlmOcrForConditionalGeneration.from_pretrained(name, dtype=torch.float16)
     return AutoProcessor.from_pretrained(name), model.to(device).eval()
 

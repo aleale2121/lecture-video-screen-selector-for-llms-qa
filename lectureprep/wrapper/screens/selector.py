@@ -121,6 +121,14 @@ def backbone_features(backbone, frames: np.ndarray, dev: str):
     return torch.cat(out)
 
 
+def device() -> str:
+    import torch
+
+    if torch.cuda.is_available():
+        return "cuda"
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
 def make_head(width: int, hidden: tuple[int, ...]):
     import torch.nn as nn
 
@@ -143,7 +151,7 @@ class Selector:
         import torch
 
         self.torch = torch
-        self.dev = "mps" if torch.backends.mps.is_available() else "cpu"
+        self.dev = device()
         ck = torch.load(checkpoint, map_location="cpu", weights_only=False)
         self.mean, self.std = ck["mean"].to(self.dev), ck["std"].to(self.dev)
         self.backbone = load_backbone(self.dev)
