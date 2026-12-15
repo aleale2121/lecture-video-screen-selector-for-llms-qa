@@ -22,7 +22,7 @@ dependencies = [
 dev = ["ruff", "pytest"]
 dashboard = ["streamlit", "pandas"]
 selector = ["torch", "torchvision"]
-notebook = ["jupyter", "pandas", "torch", "torchvision"]
+notebook = ["jupyter", "pandas", "matplotlib", "torch", "torchvision"]
 # GLM-OCR as a local document reader.
 glm = ["torch", "transformers"]
 
