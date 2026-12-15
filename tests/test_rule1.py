@@ -1,5 +1,5 @@
-from lectureprep.rules import rule1
-from lectureprep.screens.reader import Reading, parse
+from lectureprep.wrapper.rules import rule1
+from lectureprep.wrapper.screens.reader import Reading, parse
 
 
 def test_missing_lines_ignore_names_and_count_formulas():
@@ -25,7 +25,7 @@ def test_reader_parse_is_forgiving():
 
 def test_a_reader_that_only_transcribes_gives_lines_and_no_confidence(tmp_path, monkeypatch):
     from lectureprep.harness import cache
-    from lectureprep.screens import reader
+    from lectureprep.wrapper.screens import reader
 
     frame = tmp_path / "000.jpg"
     frame.write_bytes(b"x")

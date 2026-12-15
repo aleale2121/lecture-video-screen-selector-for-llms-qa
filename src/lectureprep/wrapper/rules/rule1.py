@@ -1,7 +1,7 @@
 from lectureprep import config
-from lectureprep.cleaning import is_statement
-from lectureprep.m3av import content_tokens, guess_content_type, tokens
-from lectureprep.screens.reader import Reading
+from lectureprep.datasets.m3av import content_tokens, guess_content_type, tokens
+from lectureprep.testset.cleaning import is_statement
+from lectureprep.wrapper.screens.reader import Reading
 
 
 def missing_lines(lines: list[str], speech: str) -> list[str]:

@@ -1,6 +1,6 @@
 import re
 
-from lectureprep.m3av import content_tokens, guess_content_type, screen_type, tokens
+from lectureprep.datasets.m3av import content_tokens, guess_content_type, screen_type, tokens
 
 _CITATION = re.compile(r"et al|https?:|www\.|@|©|\bdoi\b|\b(1[5-9]|20)\d\d\b", re.IGNORECASE)
 _INSTITUTION = re.compile(

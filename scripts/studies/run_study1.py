@@ -8,8 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from lectureprep import config, m3av, testset
-from lectureprep import lectures as catalogue
+from lectureprep import config, testset
+from lectureprep.datasets import lectures as catalogue
+from lectureprep.datasets import m3av
 from lectureprep.harness import cache, conditions, grade
 from lectureprep.media import clip
 from lectureprep.media.download import download_video, youtube_id

@@ -1,6 +1,6 @@
 import numpy as np
 
-from lectureprep.screens import detect
+from lectureprep.wrapper.screens import detect
 
 
 def frames(*blocks):

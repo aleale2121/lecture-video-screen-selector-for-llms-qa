@@ -2,7 +2,7 @@ import json
 
 from lectureprep.harness import cache
 from lectureprep.records import PreparedLine
-from lectureprep.rules import rule2
+from lectureprep.wrapper.rules import rule2
 
 
 class Fake:

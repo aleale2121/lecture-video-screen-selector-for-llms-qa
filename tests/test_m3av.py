@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from lectureprep.m3av import (
+from lectureprep.datasets.m3av import (
     Lecture,
     Screen,
     SpeechSegment,

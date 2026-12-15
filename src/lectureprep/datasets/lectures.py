@@ -1,7 +1,8 @@
 from pathlib import Path
 
-from lectureprep import config, lpm, m3av
-from lectureprep.m3av import Lecture
+from lectureprep import config
+from lectureprep.datasets import lpm, m3av
+from lectureprep.datasets.m3av import Lecture
 
 SOURCE_NAMES = {**m3av.SOURCES, lpm.SOURCE: lpm.NAME}
 

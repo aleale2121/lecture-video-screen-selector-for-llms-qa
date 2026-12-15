@@ -1,4 +1,4 @@
-from lectureprep import lectures, lpm
+from lectureprep.datasets import lectures, lpm
 
 
 def test_segments_break_at_pauses_and_size():

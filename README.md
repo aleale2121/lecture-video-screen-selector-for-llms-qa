@@ -70,32 +70,24 @@ On the 46 lectures the detector finds 8,599 screens and the selector keeps 2,531
 
 ```
 src/lectureprep/
-  m3av.py, lpm.py, lectures.py   loaders for the two lecture datasets
-  cleaning.py, layout.py, latex.py, pools.py, drafting.py
-                                 building the test set: what is shown and never spoken,
-                                 which screens a question can be asked about, question drafts
-  testset.py, records.py         the test set files and their record formats
-  models/                        one adapter per provider: OpenAI, Anthropic, Google, DeepSeek,
-                                 and GLM-OCR as a local reader
-  harness/                       Study 1 conditions and prompts, grading, response cache
-  study2.py                      Study 2 items, prompts and answer labels
-  transcribe/                    creator captions or Whisper
-  screens/detect.py              screen-change detector
-  screens/selector.py            the trained screen selector
-  screens/reader.py, vision.py   optional text step: read or describe a selected screen
-  rules/, merge.py, prepare.py   optional text step: the prepared transcript
-  answer.py, export/             answering from a prepared lecture, caption export
-  cli.py                         the `lectureprep` command
+  datasets/      loaders for the two lecture datasets, M3AV and LPM
+  testset/       building and loading the test set: what is shown and never spoken,
+                 which screens a question can be asked about, question drafts
+  models/        one adapter per provider: OpenAI, Anthropic, Google, DeepSeek, GLM-OCR
+  harness/       Study 1 conditions and prompts, Study 2 items and labels, grading, cache
+  wrapper/       transcriber, screen-change detector, trained screen selector,
+                 the optional text step, answering and caption export
+  media/         video download, clips and frames
+  cli.py         the `lectureprep` command
 scripts/
-  build_testset_m3av.py, build_testset_lpm.py, clean_candidates.py, draft_questions.py
-  build_real_mistake_items.py, fetch_study2_media.py
-  run_study1.py, run_study2.py, run_study3.py, grade_run.py
-  selector/                      training and evaluation of the screen selector
-  dashboard.py                   browse the test set and the results
-data/testset/                    the questions (see below)
-data/selector/                   screen labels, lecture split and training pairs
-weights/screen_selector.pt       the trained selector head
-docs/prompts.md                  every prompt sent to a model, and how the paper reports it
+  testset/       build and check the test set
+  studies/       run and grade the three studies
+  selector/      train and evaluate the screen selector
+  dashboard.py   browse the test set and the results
+data/testset/    the questions (see below)
+data/selector/   screen labels, lecture split and training pairs
+weights/         the trained selector head
+docs/prompts.md  every prompt sent to a model, and how the paper reports it
 tests/
 ```
 
@@ -145,7 +137,7 @@ Sources to download:
 Check the test set files with:
 
 ```bash
-.venv/bin/python scripts/validate_testset.py
+.venv/bin/python scripts/testset/validate_testset.py
 ```
 
 ## Running the studies
@@ -157,9 +149,9 @@ after a number of dollars. Try a few items before a full run.
 **Study 1.** Without `--items` the script draws a small random sample.
 
 ```bash
-.venv/bin/python scripts/run_study1.py --provider anthropic --tag trial
-.venv/bin/python scripts/run_study1.py --provider anthropic --items data/testset/sets/comparison_875.txt --workers 4 --cap 20 --tag claude_875
-.venv/bin/python scripts/grade_run.py runs/<run folder>
+.venv/bin/python scripts/studies/run_study1.py --provider anthropic --tag trial
+.venv/bin/python scripts/studies/run_study1.py --provider anthropic --items data/testset/sets/comparison_875.txt --workers 4 --cap 20 --tag claude_875
+.venv/bin/python scripts/studies/grade_run.py runs/<run folder>
 ```
 
 GPT and Claude take images, so a clip reaches them as four frames. Gemini receives the clip
@@ -168,9 +160,9 @@ itself, without sound in condition `c1` and with sound from `c2` on.
 **Study 2.**
 
 ```bash
-.venv/bin/python scripts/fetch_study2_media.py
-.venv/bin/python scripts/run_study2.py --provider openai --items rm_0001,rm_0002 --tag trial
-.venv/bin/python scripts/run_study2.py --provider openai --tag gpt_all --cap 5
+.venv/bin/python scripts/testset/fetch_study2_media.py
+.venv/bin/python scripts/studies/run_study2.py --provider openai --items rm_0001,rm_0002 --tag trial
+.venv/bin/python scripts/studies/run_study2.py --provider openai --tag gpt_all --cap 5
 ```
 
 Each mistake and its control question are asked under every input the model takes, plainly and
@@ -179,8 +171,8 @@ with the instruction to answer only from the video. The answers are labelled in 
 **Study 3.** The lectures are prepared on first use.
 
 ```bash
-.venv/bin/python scripts/run_study3.py --selector --provider anthropic --methods transcript_s1 kept_frames_s1 --tag claude --cap 20
-.venv/bin/python scripts/grade_run.py runs/<run folder>
+.venv/bin/python scripts/studies/run_study3.py --selector --provider anthropic --methods transcript_s1 kept_frames_s1 --tag claude --cap 20
+.venv/bin/python scripts/studies/grade_run.py runs/<run folder>
 ```
 
 | Method | What the model is given |

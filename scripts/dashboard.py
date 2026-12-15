@@ -14,9 +14,11 @@ from statistics import median
 import pandas as pd
 import streamlit as st
 
-from lectureprep import answer, config, prepare, study2, testset
-from lectureprep import lectures as catalogue
+from lectureprep import config, testset
+from lectureprep.datasets import lectures as catalogue
+from lectureprep.harness import study2
 from lectureprep.records import read_jsonl
+from lectureprep.wrapper import answer, prepare
 
 MODELS = ("gpt", "claude", "gemini")
 MODEL_NAMES = {"gpt": "GPT", "claude": "Claude", "gemini": "Gemini"}

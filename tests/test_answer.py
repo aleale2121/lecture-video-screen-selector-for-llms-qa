@@ -1,5 +1,5 @@
-from lectureprep import answer
 from lectureprep.records import PreparedLine
+from lectureprep.wrapper import answer
 
 
 def test_request_kinds():

@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .. import config
-from .detect import Shot
+from lectureprep import config
+from lectureprep.wrapper.screens.detect import Shot
 
 # With the selector behind it the detector fires at a lower threshold, since the selector
 # discards the extra screens, and it also reports a screen when lines are added to a slide.

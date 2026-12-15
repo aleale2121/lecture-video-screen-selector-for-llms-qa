@@ -1,4 +1,4 @@
-from lectureprep.latex import has_inline_math, inline_markdown, repair
+from lectureprep.testset.latex import has_inline_math, inline_markdown, repair
 
 
 def test_rows_of_an_aligned_block_get_their_environment():

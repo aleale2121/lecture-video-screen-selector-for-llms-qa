@@ -1,6 +1,6 @@
 import re
 
-from lectureprep.m3av import tokens
+from lectureprep.datasets.m3av import tokens
 
 # A number after letters (N996l, CD47) is a label; one before letters (1.3minutes, 5Gy) is a
 # quantity with its unit glued on.

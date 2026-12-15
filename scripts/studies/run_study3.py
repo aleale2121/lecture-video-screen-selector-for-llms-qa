@@ -5,14 +5,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from lectureprep import answer, config, prepare, testset
-from lectureprep import lectures as catalogue
+from lectureprep import config, testset
+from lectureprep.datasets import lectures as catalogue
 from lectureprep.harness import cache, grade, prompts
 from lectureprep.media import clip
 from lectureprep.media.download import youtube_id
 from lectureprep.models import SHORT, adapter
 from lectureprep.records import read_jsonl, to_timestamp, write_jsonl
-from lectureprep.transcribe import Segment, write_segments
+from lectureprep.wrapper import answer, prepare
+from lectureprep.wrapper.transcribe import Segment, write_segments
 
 # What the model is given for a question. All but the first two use Study 1's instruction
 # word for word, so only the material differs from Study 1.

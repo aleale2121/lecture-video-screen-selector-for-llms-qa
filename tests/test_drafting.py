@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from lectureprep import drafting
+from lectureprep.testset import drafting
 
 
 def candidate(**extra) -> dict:

@@ -1,4 +1,4 @@
-from lectureprep import pools
+from lectureprep.testset import pools
 
 
 def candidate(lecture: str, index: int, source: str = "NIH", line: str = "x = y + z") -> dict:

@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 from lectureprep import config
+from lectureprep.datasets.m3av import Lecture, Screen, SpeechSegment
 from lectureprep.harness import cache
-from lectureprep.m3av import Lecture, Screen, SpeechSegment
 
 ROOT = config.RAW / "mlp" / "extracted" / "data_oct"
 SERIES = ROOT / "ml-1" / "MultimodalMachineLearning"

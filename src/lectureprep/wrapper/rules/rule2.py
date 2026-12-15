@@ -4,9 +4,9 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
+from lectureprep.datasets.m3av import content_tokens
 from lectureprep.harness import cache
 from lectureprep.harness.grade import _numbers
-from lectureprep.m3av import content_tokens
 from lectureprep.records import PreparedLine, from_timestamp
 
 CLAIM_TYPES = ("number", "sign", "name", "result")

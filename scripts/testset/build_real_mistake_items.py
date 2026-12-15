@@ -1,13 +1,13 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 
-from lectureprep import config, study2
-from lectureprep.harness import cache
+from lectureprep import config
+from lectureprep.harness import cache, study2
 from lectureprep.media import clip
 from lectureprep.models import deepseek
 from lectureprep.records import to_timestamp, validate_mistake
-from lectureprep.transcribe import read_segments, write_segments
-from lectureprep.transcribe.whisper import transcribe
+from lectureprep.wrapper.transcribe import read_segments, write_segments
+from lectureprep.wrapper.transcribe.whisper import transcribe
 
 parser = argparse.ArgumentParser(
     description="Build Study 2 items from a file of verified lecture mistakes "

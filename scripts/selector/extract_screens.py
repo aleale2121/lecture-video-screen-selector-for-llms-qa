@@ -15,9 +15,9 @@ from common import LABELS, SCREENS, read_jsonl
 from PIL import Image
 
 from lectureprep import config
-from lectureprep import lectures as catalogue
+from lectureprep.datasets import lectures as catalogue
 from lectureprep.media.download import download_video, youtube_id
-from lectureprep.screens import detect
+from lectureprep.wrapper.screens import detect
 
 SIZE = (256, 144)
 # A screen is taken two seconds after the change, when it has settled.

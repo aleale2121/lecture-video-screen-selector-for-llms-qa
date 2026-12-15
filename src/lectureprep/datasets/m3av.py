@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from lectureprep import config
-from lectureprep.layout import figure_like, table_like
 from lectureprep.records import to_timestamp
+from lectureprep.testset.layout import figure_like, table_like
 
 ROOT = config.RAW / "m3av" / "dataset_v1.0_noaudio"
 

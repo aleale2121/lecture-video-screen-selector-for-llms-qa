@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.video.startswith("http") and not Path(args.video).exists():
             print(f"no such video: {args.video}", file=sys.stderr)
             return 2
-        from lectureprep import prepare
+        from lectureprep.wrapper import prepare
 
         _, summary = prepare.prepare(
             args.video, args.style, args.lecture_id, args.reader, args.vision,
@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, indent=1))
         return 0
     if args.command == "answer":
-        from lectureprep import answer
+        from lectureprep.wrapper import answer
 
         result = answer.answer(
             args.lecture_id,
@@ -92,8 +92,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"{', Rule 2 fired' if result['rule2_fired'] else ''})")  # fmt: skip
         return 0
     if args.command == "export":
-        from lectureprep import prepare
-        from lectureprep.export import captions
+        from lectureprep.wrapper import prepare
+        from lectureprep.wrapper.export import captions
 
         lines, _ = prepare.load(args.lecture_id)
         out = args.out or config.PREPARED / f"{args.lecture_id}.{args.format}"

@@ -1,5 +1,5 @@
-from lectureprep.export import captions
 from lectureprep.records import PreparedLine
+from lectureprep.wrapper.export import captions
 
 
 def test_vtt_and_srt_carry_screens_descriptions_and_notes(tmp_path):

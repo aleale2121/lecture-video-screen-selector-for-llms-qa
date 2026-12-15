@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from lectureprep.cleaning import edge_screen, is_reference
+from lectureprep.testset.cleaning import edge_screen, is_reference
 
 
 def target_lines(candidate: dict, kind: str) -> list[str]:

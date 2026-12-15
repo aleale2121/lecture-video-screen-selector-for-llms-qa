@@ -11,7 +11,7 @@ import torch
 from common import FEATURES, LABELS, NEW, SAME, SPLIT, identity, read_jsonl
 
 from lectureprep import config
-from lectureprep.screens.selector import make_head, pair_input
+from lectureprep.wrapper.screens.selector import make_head, pair_input
 
 
 def decider(weights: Path):

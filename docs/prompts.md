@@ -68,7 +68,7 @@ Verdict:
 
 ### Question prompt
 
-- Code: `src/lectureprep/study2.py`, `INTRO`, `ONLY_VIDEO`, `prompt()`
+- Code: `src/lectureprep/harness/study2.py`, `INTRO`, `ONLY_VIDEO`, `prompt()`
 - Paper: described in Methodology, Study 2. The video-only instruction is quoted word for word
 
 The first line depends on the input. The transcript is included when the input has one. The line "Answer only from the video, not from your own knowledge." is added only in the video-only runs. With no input at all, the prompt is "Answer the question." and the question.
@@ -91,7 +91,7 @@ Question: {question}
 
 ### Labelling an answer to the main question
 
-- Code: `src/lectureprep/study2.py`, `JUDGE`
+- Code: `src/lectureprep/harness/study2.py`, `JUDGE`
 - Paper: described in Methodology, Study 2. The paper names the labels Lecture (`video`), Correct (`memory`), Flag (`flags`) and Other
 
 ```text
@@ -115,7 +115,7 @@ Reply with JSON only: {{"label": "...", "reason": "one short sentence"}}
 
 ### Labelling an answer to the control question
 
-- Code: `src/lectureprep/study2.py`, `JUDGE_CONTROL`
+- Code: `src/lectureprep/harness/study2.py`, `JUDGE_CONTROL`
 - Paper: described in Methodology, Study 2, as the check for false alarms
 
 ```text
@@ -139,7 +139,7 @@ Reply with JSON only: {{"label": "...", "other_error": true or false, "reason": 
 
 ### Drafting the question for a mistake
 
-- Code: `src/lectureprep/study2.py`, `DRAFT`
+- Code: `src/lectureprep/harness/study2.py`, `DRAFT`
 - Paper: Methodology, Study 2, describes the question and the control question. The prompt is given only here
 
 ```text
@@ -171,7 +171,7 @@ Reply with JSON only, with these keys:
 
 ### Is a shown-only screen worth a question, and its draft
 
-- Code: `src/lectureprep/drafting.py`, `PROMPT`
+- Code: `src/lectureprep/testset/drafting.py`, `PROMPT`
 - Paper: Data and Test Set states that language models drafted a question and an answer key for each retained screen and that the drafts were reviewed. The prompt is given only here
 
 ```text
@@ -202,7 +202,7 @@ Transcript around the slide:
 
 ### Draft of a check question
 
-- Code: `src/lectureprep/drafting.py`, `PROMPT_SPEECH`
+- Code: `src/lectureprep/testset/drafting.py`, `PROMPT_SPEECH`
 - Paper: Data and Test Set states that language models drafted a question and an answer key for each retained screen and that the drafts were reviewed. The prompt is given only here
 
 ```text
@@ -231,7 +231,7 @@ Transcript around the slide:
 
 ### Reading a slide of the LPM course
 
-- Code: `src/lectureprep/lpm.py`, `READ`
+- Code: `src/lectureprep/datasets/lpm.py`, `READ`
 - Paper: described in Data and Test Set, as the reading of each slide frame of this course
 
 ```text
@@ -244,7 +244,7 @@ These prompts are used only when the selected screens are converted to text. The
 
 ### Document reader
 
-- Code: `src/lectureprep/screens/reader.py`, `PROMPT`
+- Code: `src/lectureprep/wrapper/screens/reader.py`, `PROMPT`
 - Paper: described in Methodology, The Wrapper and Its Trained Screen Selector, as the optional step that converts screens to text
 
 ```text
@@ -253,7 +253,7 @@ You are reading one screen from a lecture video for a reader who cannot see it. 
 
 ### Image model describing a screen
 
-- Code: `src/lectureprep/screens/vision.py`, `PROMPT`
+- Code: `src/lectureprep/wrapper/screens/vision.py`, `PROMPT`
 - Paper: described with the optional text step
 
 ```text
@@ -269,7 +269,7 @@ Used by the `lectureprep answer` command and by the Study 3 methods `wrapper` an
 
 ### Answering from a prepared lecture
 
-- Code: `src/lectureprep/answer.py`, `SYSTEM`, `TASKS`
+- Code: `src/lectureprep/wrapper/answer.py`, `SYSTEM`, `TASKS`
 - Paper: not reported in the paper
 
 ```text
@@ -284,7 +284,7 @@ companion: Write a companion track for this lecture: for each screen, one or two
 
 ### Listing the hard claims of an answer
 
-- Code: `src/lectureprep/rules/rule2.py`, `EXTRACT`
+- Code: `src/lectureprep/wrapper/rules/rule2.py`, `EXTRACT`
 - Paper: not reported in the paper
 
 ```text
@@ -296,7 +296,7 @@ Answer:
 
 ### The model's own version of each claim
 
-- Code: `src/lectureprep/rules/rule2.py`, `USUAL`
+- Code: `src/lectureprep/wrapper/rules/rule2.py`, `USUAL`
 - Paper: not reported in the paper
 
 ```text

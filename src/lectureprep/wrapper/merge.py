@@ -1,10 +1,10 @@
 import difflib
 import re
 
-from lectureprep.m3av import tokens
+from lectureprep.datasets.m3av import tokens
 from lectureprep.records import PreparedLine
-from lectureprep.screens.reader import is_formula
-from lectureprep.transcribe import Segment
+from lectureprep.wrapper.screens.reader import is_formula
+from lectureprep.wrapper.transcribe import Segment
 
 _WORD = re.compile(r"[A-Za-z][A-Za-z-]{6,}")
 _SUFFIXES = ("ies", "ing", "ive", "ed", "es", "ly", "s")

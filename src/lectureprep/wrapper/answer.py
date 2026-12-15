@@ -3,12 +3,13 @@ import re
 import time
 from dataclasses import asdict
 
-from lectureprep import config, prepare
+from lectureprep import config
+from lectureprep.datasets.m3av import content_tokens
 from lectureprep.harness import cache
-from lectureprep.m3av import content_tokens
 from lectureprep.models import adapter
 from lectureprep.records import PreparedLine, from_timestamp, to_timestamp
-from lectureprep.rules import rule2
+from lectureprep.wrapper import prepare
+from lectureprep.wrapper.rules import rule2
 
 KINDS = ("question", "notes", "summary", "quiz", "companion")
 _KIND_WORDS = {

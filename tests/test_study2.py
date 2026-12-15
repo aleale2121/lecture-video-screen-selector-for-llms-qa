@@ -1,4 +1,5 @@
-from lectureprep import records, study2
+from lectureprep import records
+from lectureprep.harness import study2
 
 
 def test_seconds_reads_both_forms():

@@ -1,7 +1,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 
-from lectureprep import study2
+from lectureprep.harness import study2
 from lectureprep.media import clip
 
 

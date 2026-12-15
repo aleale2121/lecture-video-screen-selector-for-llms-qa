@@ -1,4 +1,4 @@
-from lectureprep.transcribe.captions import parse_vtt
+from lectureprep.wrapper.transcribe.captions import parse_vtt
 
 VTT = """WEBVTT
 Kind: captions

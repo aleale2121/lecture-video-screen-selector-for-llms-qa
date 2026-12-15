@@ -1,6 +1,6 @@
-from lectureprep.merge import apply_fixes, merge, term_fixes
-from lectureprep.screens.reader import Reading
-from lectureprep.transcribe import Segment
+from lectureprep.wrapper.merge import apply_fixes, merge, term_fixes
+from lectureprep.wrapper.screens.reader import Reading
+from lectureprep.wrapper.transcribe import Segment
 
 
 def test_term_fix_takes_the_screen_spelling_but_not_inflections():

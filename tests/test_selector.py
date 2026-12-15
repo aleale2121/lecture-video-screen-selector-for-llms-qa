@@ -2,8 +2,8 @@ from pathlib import Path
 
 import numpy as np
 
-from lectureprep.screens.detect import Shot
-from lectureprep.screens.selector import NEW, NONE, SAME, added_only, removed, walk
+from lectureprep.wrapper.screens.detect import Shot
+from lectureprep.wrapper.screens.selector import NEW, NONE, SAME, added_only, removed, walk
 
 
 def shots(n):

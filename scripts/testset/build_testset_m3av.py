@@ -3,7 +3,8 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-from lectureprep import config, m3av
+from lectureprep import config
+from lectureprep.datasets import m3av
 from lectureprep.records import write_jsonl
 
 

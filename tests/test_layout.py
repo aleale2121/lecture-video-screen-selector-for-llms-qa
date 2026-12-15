@@ -1,4 +1,4 @@
-from lectureprep.layout import figure_like, table_like
+from lectureprep.testset.layout import figure_like, table_like
 
 
 def box(x: float, y: float, text: str, w: float = 80, h: float = 24) -> dict:

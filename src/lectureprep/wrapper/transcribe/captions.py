@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from lectureprep.transcribe import Segment
+from lectureprep.wrapper.transcribe import Segment
 
 _TIME = re.compile(r"(?:(\d+):)?(\d\d):(\d\d)[.,](\d{3})")
 _TAG = re.compile(r"<[^>]+>")

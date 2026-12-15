@@ -3,8 +3,8 @@ from collections import Counter
 from pathlib import Path
 
 from lectureprep import config
-from lectureprep.cleaning import clean_candidates
 from lectureprep.records import read_jsonl, write_jsonl
+from lectureprep.testset.cleaning import clean_candidates
 
 
 def main() -> None:

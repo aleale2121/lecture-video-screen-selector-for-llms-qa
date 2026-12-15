@@ -2,7 +2,7 @@ from pathlib import Path
 
 from faster_whisper import WhisperModel
 
-from lectureprep.transcribe import Segment
+from lectureprep.wrapper.transcribe import Segment
 
 _models: dict[str, WhisperModel] = {}
 

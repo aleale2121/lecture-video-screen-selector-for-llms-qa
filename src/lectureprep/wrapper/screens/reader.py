@@ -3,8 +3,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from lectureprep.datasets.m3av import is_typeset
 from lectureprep.harness import cache
-from lectureprep.m3av import is_typeset
 
 _DOLLARS = re.compile(r"\$[^$]+\$")
 

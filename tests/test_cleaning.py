@@ -1,4 +1,4 @@
-from lectureprep.cleaning import clean_candidates, is_fragment, is_statement
+from lectureprep.testset.cleaning import clean_candidates, is_fragment, is_statement
 
 FORMULA = "theta <- theta - eta * grad L(theta)"
 STATEMENT = "Participants completed the task faster with haptic feedback enabled"

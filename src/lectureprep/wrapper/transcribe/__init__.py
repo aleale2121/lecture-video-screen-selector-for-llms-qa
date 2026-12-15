@@ -27,7 +27,7 @@ def transcribe(
 ) -> tuple[list[Segment], str]:
     # Creator captions when the video has them (a .vtt beside the file, or fetched for a URL),
     # otherwise Whisper on the audio.
-    from lectureprep.transcribe import captions
+    from lectureprep.wrapper.transcribe import captions
 
     vtt = next(iter(sorted(video.parent.glob(f"{video.stem}*.vtt"))), None)
     if vtt is None and url:
@@ -38,6 +38,6 @@ def transcribe(
         segments = captions.load(vtt)
         if segments:
             return segments, "captions"
-    from lectureprep.transcribe import whisper
+    from lectureprep.wrapper.transcribe import whisper
 
     return whisper.transcribe(video, whisper_model), "whisper"

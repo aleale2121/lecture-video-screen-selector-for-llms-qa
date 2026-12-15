@@ -7,12 +7,12 @@ from pathlib import Path
 
 from lectureprep import config
 from lectureprep.media.download import download_video, youtube_id
-from lectureprep.merge import merge
 from lectureprep.models import adapter
 from lectureprep.records import PreparedLine, read_jsonl, write_jsonl
-from lectureprep.rules import rule1
-from lectureprep.screens import detect, reader, vision
-from lectureprep.transcribe import Segment, read_segments, transcribe, write_segments
+from lectureprep.wrapper.merge import merge
+from lectureprep.wrapper.rules import rule1
+from lectureprep.wrapper.screens import detect, reader, vision
+from lectureprep.wrapper.transcribe import Segment, read_segments, transcribe, write_segments
 
 
 def lecture_id_for(video: str) -> str:
@@ -92,7 +92,7 @@ def prepare(
     t0 = time.time()
     detect_params = None
     if use_selector:
-        from .screens.selector import DETECTOR_PARAMS
+        from lectureprep.wrapper.screens.selector import DETECTOR_PARAMS
 
         detect_params = DETECTOR_PARAMS
     shots = detect.detect(path, style, config.SCREENS / lecture_id, detect_params)
@@ -100,7 +100,7 @@ def prepare(
     log(f"screens: {len(shots)} found ({style} rule) in {detect_seconds:.0f} s")
     selector_decisions = None
     if use_selector:
-        from .screens.selector import Selector
+        from lectureprep.wrapper.screens.selector import Selector
 
         shots, selector_decisions = Selector().filter(shots)
         log(f"selector: kept {len(shots)} of {len(selector_decisions)} screens")

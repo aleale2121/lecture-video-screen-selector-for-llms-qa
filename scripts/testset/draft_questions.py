@@ -3,8 +3,9 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from lectureprep import config, drafting, pools
+from lectureprep import config
 from lectureprep.records import read_jsonl, write_jsonl
+from lectureprep.testset import drafting, pools
 
 
 def main() -> None:

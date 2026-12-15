@@ -5,8 +5,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from lectureprep import config, study2
-from lectureprep.harness import cache
+from lectureprep import config
+from lectureprep.harness import cache, study2
 from lectureprep.models import SHORT, adapter, deepseek
 from lectureprep.records import read_jsonl, write_jsonl
 

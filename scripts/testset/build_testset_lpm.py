@@ -6,14 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
 
-from lectureprep import cleaning, config, drafting
+from lectureprep import config
+from lectureprep.datasets.lpm import FRAMES, READ, SERIES, VIDEOS, lecture_video, words
+from lectureprep.datasets.m3av import content_tokens, guess_content_type, screen_type, tokens
 from lectureprep.harness import cache
-from lectureprep.lpm import FRAMES, READ, SERIES, VIDEOS, lecture_video, words
-from lectureprep.m3av import content_tokens, guess_content_type, screen_type, tokens
 from lectureprep.media import clip
 from lectureprep.media.download import download_video
 from lectureprep.models import deepseek
 from lectureprep.records import read_jsonl, to_timestamp, write_jsonl
+from lectureprep.testset import cleaning, drafting
 
 
 def read_slide(client, image: Path) -> tuple[list[str], float]:
