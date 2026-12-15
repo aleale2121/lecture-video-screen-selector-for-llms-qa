@@ -31,6 +31,132 @@ shown-only questions, whose answer is on the slide and not in the speech, and 1,
 questions whose answer is also spoken. DeepSeek (`deepseek-flash`) grades the answers and is
 not one of the models under test. Every prompt is in [docs/prompts.md](docs/prompts.md).
 
+## Setup
+
+Python 3.11 or newer and `ffmpeg` are required. Install `ffmpeg` first if `ffmpeg -version`
+prints nothing:
+
+```bash
+brew install ffmpeg              # macOS
+sudo apt install ffmpeg          # Ubuntu or Debian
+winget install Gyan.FFmpeg       # Windows
+```
+
+Then create a virtual environment, activate it, and install the package into it. Every command
+below is run from the repository folder with the environment active.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e '.[dev,selector,dashboard]'
+cp .env.example .env
+```
+
+**API keys are optional.** Without a key you can run the tests, prepare a video and see which
+screens the trained selector keeps. A key is needed only for the steps that call a language
+model: asking a question, and the optional conversion of screens to text. When you have one,
+put it into `.env` on the line of its provider (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY` or `GOOGLE_API_KEY`). One provider is enough.
+
+| What you can try | How | API key |
+|---|---|---|
+| The tests | `pytest -q` | none |
+| The screen selector on a video | next section, step 1 | none |
+| Question answering on that video | next section, step 2 | one provider's key |
+| How the selector was trained | open [notebooks/selector_training.ipynb](notebooks/selector_training.ipynb), saved with its outputs | none |
+
+The tests check the code with made-up frames and a stand-in for the model, so they pass on any
+machine:
+
+```bash
+pytest -q
+```
+
+## Try the wrapper on one video
+
+### In the dashboard
+
+```bash
+streamlit run scripts/dashboard.py
+```
+
+Open the page "Try the wrapper" in the sidebar.
+
+**Step 1, the screen selector. No API key.**
+
+Give a video (upload a file, paste a YouTube link, or give a file path) and press Prepare. A
+ten-minute lecture from M3AV to try is `https://www.youtube.com/watch?v=e6zsUIZYBxM`.
+
+The video is transcribed (its own captions, or Whisper on this machine when it has none), its
+screens are detected, and the trained selector from `weights/screen_selector.pt` selects them.
+The page then shows the selected screens, the selector's decision for every detected screen
+(new slide, same slide or no slide), and the transcript. The first run downloads the ViT-B/16
+encoder (330 MB), and the Whisper model if the video has no captions.
+
+**Step 2, question answering. Needs one API key.**
+
+Without a key the page offers preparation only: the "Ask" section and the text step are
+closed and say that a key is needed. Once a key is in `.env` they open, with no restart, and
+list only the providers whose key is there. Type a question under "Ask" and choose the
+answering model. The model receives the transcript and the selected screens as images. If the
+provider rejects the key, has no credit left or cannot be reached, the page says so and shows
+the provider's message.
+
+**Options.** Two options sit above the Prepare button. The selector can be turned off, which
+keeps every detected screen. The optional text step also converts the selected screens to
+text, with the models you choose (it needs their keys), and a question can then be answered
+from that text.
+
+### From the terminal
+
+Step 1, the screen selector, needs no API key. The command takes a video file or a YouTube
+link, which it downloads.
+
+```bash
+lectureprep prepare "https://www.youtube.com/watch?v=e6zsUIZYBxM" --lecture-id demo
+```
+
+It prints where the output is:
+
+- the transcript, `data/cache/transcripts/demo.jsonl`
+- the selected screens as images, `data/cache/screens/demo/selected/`
+- the selector's decision for every detected screen, in `data/cache/prepared/demo.summary.json`
+
+Step 2, question answering, needs one API key. Name the provider whose key is in `.env` with
+`--provider`. The model receives the transcript around the moment and the selected screens of
+those minutes as images:
+
+```bash
+lectureprep answer demo "Which social factors are listed under Housing & Transportation?" --at 00:02:21 --provider deepseek
+```
+
+`--at` is the moment the question is about. Without it the moment is guessed from the words of
+the transcript, which works less well for content that is only on the screen. In place of a
+question, `notes`, `summary` or `quiz` read the whole lecture.
+
+The text step is optional. `--to-text` also converts the selected screens to text, with the
+models named by `--reader` and `--vision` (`--reader glm` runs GLM-OCR on this machine), and
+`answer` then reads that text unless `--from screens` is given:
+
+```bash
+lectureprep prepare <video> --lecture-id demo --to-text --reader deepseek --vision deepseek
+```
+
+End to end in one command, with `--ask`:
+
+```bash
+lectureprep prepare <video> --lecture-id demo --ask "What is on the slide?" --at 00:02:21 --provider deepseek
+```
+
+## The training notebook
+
+[notebooks/selector_training.ipynb](notebooks/selector_training.ipynb) shows how the screen
+selector was trained, step by step: the data, the features, the model, the training loop epoch
+by epoch, five runs, and the replay on the test lectures with both the model trained there and
+the saved weights. It is saved with its outputs, so it can be read on GitHub or in any notebook
+viewer without running anything. Running it again needs the lecture videos, see "The screen
+selector" below.
+
 ## Results
 
 **Study 1**, 700 shown-only questions answered by all three models, share correct:
@@ -92,22 +218,6 @@ docs/prompts.md  every prompt sent to a model, and how the paper reports it
 tests/
 ```
 
-## Setup
-
-Python 3.11 or newer and `ffmpeg` are required.
-
-```bash
-python -m venv .venv
-.venv/bin/pip install -e '.[dev,selector,dashboard]'
-cp .env.example .env
-```
-
-Put the API keys of the providers you will call into `.env`. The tests need no key and no data:
-
-```bash
-.venv/bin/python -m pytest -q
-```
-
 ## Data
 
 The repository holds the questions and the labels. The lectures themselves are not
@@ -138,7 +248,7 @@ Sources to download:
 Check the test set files with:
 
 ```bash
-.venv/bin/python scripts/testset/validate_testset.py
+python scripts/testset/validate_testset.py
 ```
 
 ## Running the studies
@@ -150,9 +260,9 @@ after a number of dollars. Try a few items before a full run.
 **Study 1.** Without `--items` the script draws a small random sample.
 
 ```bash
-.venv/bin/python scripts/studies/run_study1.py --provider anthropic --tag trial
-.venv/bin/python scripts/studies/run_study1.py --provider anthropic --items data/testset/sets/comparison_875.txt --workers 4 --cap 20 --tag claude_875
-.venv/bin/python scripts/studies/grade_run.py runs/<run folder>
+python scripts/studies/run_study1.py --provider anthropic --tag trial
+python scripts/studies/run_study1.py --provider anthropic --items data/testset/sets/comparison_875.txt --workers 4 --cap 20 --tag claude_875
+python scripts/studies/grade_run.py runs/<run folder>
 ```
 
 GPT and Claude take images, so a clip reaches them as four frames. Gemini receives the clip
@@ -161,9 +271,9 @@ itself, without sound in condition `c1` and with sound from `c2` on.
 **Study 2.**
 
 ```bash
-.venv/bin/python scripts/testset/fetch_study2_media.py
-.venv/bin/python scripts/studies/run_study2.py --provider openai --items rm_0001,rm_0002 --tag trial
-.venv/bin/python scripts/studies/run_study2.py --provider openai --tag gpt_all --cap 5
+python scripts/testset/fetch_study2_media.py
+python scripts/studies/run_study2.py --provider openai --items rm_0001,rm_0002 --tag trial
+python scripts/studies/run_study2.py --provider openai --tag gpt_all --cap 5
 ```
 
 Each mistake and its control question are asked under every input the model takes, plainly and
@@ -172,8 +282,8 @@ with the instruction to answer only from the video. The answers are labelled in 
 **Study 3.** The lectures are prepared on first use.
 
 ```bash
-.venv/bin/python scripts/studies/run_study3.py --selector --provider anthropic --methods transcript_s1 kept_frames_s1 --tag claude --cap 20
-.venv/bin/python scripts/studies/grade_run.py runs/<run folder>
+python scripts/studies/run_study3.py --selector --provider anthropic --methods transcript_s1 kept_frames_s1 --tag claude --cap 20
+python scripts/studies/grade_run.py runs/<run folder>
 ```
 
 | Method | What the model is given |
@@ -184,32 +294,36 @@ with the instruction to answer only from the video. The answers are labelled in 
 | `clip_window` | the ten minutes as one clip with sound, for a model that takes video |
 | `wrapper`, `wrapper_norule2` | the answer stage of the command-line tool, with and without the note on disagreements |
 
-Preparation in this code always runs the text step as well, with DeepSeek as the reader. The
+This script always runs the text step when it prepares a lecture, with DeepSeek as the reader. The
 `kept_frames_s1` method uses only the transcript and the frames of the selected screens.
 
 **Dashboard.**
 
 ```bash
-.venv/bin/streamlit run scripts/dashboard.py
+streamlit run scripts/dashboard.py
 ```
 
-One page per study: the result tables, filters, and one question at a time with its screen,
+One page per study, shown when the run folders are on disk: the result tables, filters, and one question at a time with its screen,
 its answer key and what each model answered.
+
+A fourth page, "Try the wrapper", is described above.
 
 ## The wrapper as a command
 
-```bash
-.venv/bin/python -m lectureprep.cli prepare <video file or YouTube URL> --selector
-.venv/bin/python -m lectureprep.cli answer <lecture id> "What loss is on the slide?" --at 00:12:30
-.venv/bin/python -m lectureprep.cli export <lecture id> --format vtt
-```
+"Try the wrapper on one video" above shows the commands. In full:
 
-`prepare` transcribes the video, detects the screens, selects them, and writes the prepared
-transcript under `data/cache/prepared/` with the selected frames under `data/cache/screens/`.
-`answer` reads the minutes around a moment and cites timestamps. Where the model's own
-knowledge disagrees with the lecture on a number, a sign, a name or a result, the answer gives
-the lecture's version with its timestamp and then the usual one. `export` writes the screen
-text as a caption file that plays over the original video.
+| Command | What it does | API key |
+|---|---|---|
+| `prepare <video>` | transcript, detected screens, selected screens | none |
+| `prepare <video> --to-text` | also the selected screens as text (`--reader`, `--vision`) | the reader's and the image model's |
+| `prepare <video> --ask "..."` | prepares, then answers | the answering model's |
+| `answer <id> "..."` | answers from the transcript and the selected screens (`--from screens`), or from the text (`--from text`) | the answering model's |
+| `export <id> --format vtt` | the screen text as a caption file, after `--to-text` | none |
+
+`--no-selector` keeps every detected screen. An answer from the text is also checked claim by
+claim: where the model's own knowledge disagrees with the lecture on a number, a sign, a name
+or a result, the answer gives the lecture's version with its timestamp and then the usual one
+(`--no-rule2` turns this off). Every model reply is cached, so a repeated command costs nothing.
 
 ## The screen selector
 
@@ -227,17 +341,15 @@ To train it again:
 
 ```bash
 cd scripts/selector
-../../.venv/bin/python extract_screens.py     # grey frame of every labelled screen, from the videos
-../../.venv/bin/python build_pairs.py         # rebuilds data/selector/pairs.jsonl from the labels
-../../.venv/bin/python extract_features.py    # ViT-B/16 features of every screen
-../../.venv/bin/python train.py               # five seeds, saves the best on validation
-../../.venv/bin/python replay.py              # the trained head applied in sequence
+python extract_screens.py     # grey frame of every labelled screen, from the videos
+python build_pairs.py         # rebuilds data/selector/pairs.jsonl from the labels
+python extract_features.py    # ViT-B/16 features of every screen
+python train.py               # five seeds, saves the best on validation
+python replay.py              # the trained head applied in sequence
 ```
 
 [notebooks/selector_training.ipynb](notebooks/selector_training.ipynb) goes through the same
-training step by step: the data, the features, the model, the training loop epoch by epoch, five
-runs, and the replay with both the model trained there and the saved weights. It is saved with
-its outputs. To run it, install the `notebook` extra (`pip install -e '.[notebook]'`) and make
+training step by step. To run it, install the `notebook` extra (`pip install -e '.[notebook]'`) and make
 the feature file with `extract_features.py` first. It uses an NVIDIA GPU, an Apple GPU or the
 CPU, whichever is available.
 
