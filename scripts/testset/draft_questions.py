@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--kind", choices=("shown_only", "speech_check"), default="shown_only")
     parser.add_argument("--limit", type=int, default=5, help="candidates to judge this run")
     parser.add_argument("--types", nargs="*", default=None, help="content types to judge")
-    parser.add_argument("--provider", choices=("openai", "deepseek"), default="openai")
+    parser.add_argument("--provider", choices=("deepseek", "openai"), default="deepseek")
     parser.add_argument("--model", default=None, help="defaults to the provider's pinned model")
     parser.add_argument("--sample", type=int, default=0, help="judge a random sample of this size")
     parser.add_argument("--seed", type=int, default=28)
