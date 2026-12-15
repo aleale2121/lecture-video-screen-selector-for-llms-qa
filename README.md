@@ -1,4 +1,4 @@
-# What Language Models Miss in Lecture Videos, and a Trained Screen Selector That Recovers It
+# What Language Models Miss and Ignore in Lecture Videos, and a Reusable Wrapper with a Transcriber and a Trained Screen Selector That Recovers It
 
 Code, test set and trained weights for the paper of the same title (CISC 6080 capstone).
 
