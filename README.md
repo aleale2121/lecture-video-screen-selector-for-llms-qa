@@ -173,7 +173,8 @@ selector" below.
 
 GPT and Claude take no audio or video, so the clip inputs are Gemini's alone.
 
-**Study 2**, 32 lecture mistakes, question asked with the video and no further instruction:
+**Study 2**, 32 lecture mistakes, question asked with four frames and the transcript and no
+further instruction (Gemini gives the same counts from a clip with its sound):
 
 | Answer | GPT | Claude | Gemini |
 |---|---|---|---|
@@ -288,6 +289,8 @@ python scripts/studies/run_study2.py --provider openai --tag gpt_all --cap 5
 
 Each mistake and its control question are asked under every input the model takes, plainly and
 with the instruction to answer only from the video. The answers are labelled in the same run.
+Gemini takes the clip by default; `--provider google --as-frames` gives it the four frames with
+the transcript, as the other two models receive.
 
 **Study 3.** The lectures are prepared on first use.
 

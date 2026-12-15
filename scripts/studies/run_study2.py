@@ -21,18 +21,21 @@ parser.add_argument("--tag", required=True)
 parser.add_argument("--cap", type=float, default=5.0, help="stop new calls past this many USD")
 parser.add_argument("--workers", type=int, default=4)
 parser.add_argument("--judge", default="deepseek")
+parser.add_argument(
+    "--as-frames", action="store_true", help="give a video model only the frames condition"
+)
 args = parser.parse_args()
 
 items = [it for it in study2.load() if it["status"] == "checked"]
 if args.items:
     wanted = set(args.items.split(","))
     items = [it for it in items if it["item_id"] in wanted]
-video = args.provider == "google"
+video = args.provider == "google" and not args.as_frames
 model = adapter(args.provider)
 client = model.client()
 model_id = config.MODEL_IDS[args.provider]
 call_id = f"{model_id}+high" if video else model_id
-inputs = study2.INPUTS["video" if video else "images"]
+inputs = ["frames"] if args.as_frames else study2.INPUTS["video" if video else "images"]
 
 run = config.RUNS / f"{date.today():%Y%m%d}_s2_{args.tag}"
 run.mkdir(parents=True, exist_ok=True)
