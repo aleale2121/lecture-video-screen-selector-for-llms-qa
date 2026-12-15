@@ -12,21 +12,6 @@ def test_parse_json_skips_fence_and_braces():
     assert study2.parse_json("no json") == {}
 
 
-def test_decide_sets_status_and_keeps_other_items(tmp_path, monkeypatch):
-    monkeypatch.setattr(study2, "ITEMS", tmp_path / "items.jsonl")
-    study2.save(
-        [
-            {"item_id": "rm_0001", "question": "a", "status": "draft"},
-            {"item_id": "rm_0002", "question": "b", "status": "draft"},
-        ]
-    )
-    study2.decide("rm_0001", "checked", {"question": "a2"})
-    study2.decide("rm_0002", "dropped")
-    first, second = study2.load()
-    assert first["question"] == "a2" and first["verified"] and first["status"] == "checked"
-    assert second["status"] == "dropped" and not second["verified"]
-
-
 def test_real_mistake_kind_validates():
     item = {f.name: "" for f in records.fields(records.Mistake)}
     item.update(

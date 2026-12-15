@@ -1,7 +1,6 @@
 import json
 import re
 import subprocess
-from datetime import date
 from pathlib import Path
 
 from lectureprep import config
@@ -242,14 +241,3 @@ def load() -> list[dict]:
 
 def save(items: list[dict]) -> None:
     write_jsonl(ITEMS, items)
-
-
-def decide(item_id: str, status: str, changes: dict | None = None) -> None:
-    items = load()
-    for item in items:
-        if item["item_id"] == item_id:
-            item.update(changes or {})
-            item["status"] = status
-            item["verified"] = status == "checked"
-            item["checked"] = date.today().isoformat()
-    save(items)

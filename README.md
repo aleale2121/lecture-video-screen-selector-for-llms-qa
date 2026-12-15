@@ -138,9 +138,9 @@ Sources to download:
 - **LPM**, the Lecture Presentations Multimodal dataset (github.com/dondongwon/LPMDataset,
   CC BY-NC-SA 4.0). Extract it under `data/raw/mlp/extracted/`. Its lecture ids in this
   repository carry the prefix `MLP-`.
-- **Videos.** Both datasets give YouTube links. `scripts/download_m3av_videos.py` fetches the
-  M3AV videos, the other scripts fetch what they need. Videos, clips and transcripts of YouTube
-  material are for non-commercial research use and are never committed.
+- **Videos.** Both datasets give YouTube links, and the scripts download the videos they need.
+  Videos, clips and transcripts of YouTube material are for non-commercial research use and
+  are never committed.
 
 Check the test set files with:
 
