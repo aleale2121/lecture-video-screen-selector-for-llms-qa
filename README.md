@@ -87,6 +87,7 @@ scripts/
 data/testset/    the questions (see below)
 data/selector/   screen labels, lecture split and training pairs
 weights/         the trained selector head
+notebooks/       selector training, with its results
 docs/prompts.md  every prompt sent to a model, and how the paper reports it
 tests/
 ```
@@ -232,6 +233,9 @@ cd scripts/selector
 ../../.venv/bin/python train.py               # five seeds, saves the best on validation
 ../../.venv/bin/python replay.py              # the trained head applied in sequence
 ```
+
+[notebooks/selector_training.ipynb](notebooks/selector_training.ipynb) runs the training and the
+evaluation step by step and shows the results.
 
 The labels cover 37,779 screens of 309 M3AV lectures and 12,676 screens of 316 LPM videos. The
 45 M3AV lectures of `split.json` and 34 LPM videos are held out for testing. Over five training
